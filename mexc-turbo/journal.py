@@ -58,7 +58,8 @@ def stats(rows):
     """Thống kê tổng + theo chiến lược + theo cặp + đường vốn tích lũy (R)."""
     if not rows:
         return {"n": 0, "win": 0, "pf": 0, "net_pnl": 0, "net_r": 0, "avg_r": 0,
-                "max_dd_pct": 0, "by_strategy": {}, "by_symbol": {}, "equity_r": []}
+                "max_dd_pct": 0, "best_r": 0, "worst_r": 0,
+                "by_strategy": {}, "by_symbol": {}, "by_regime": {}, "equity_r": []}
     wins = [r for r in rows if r["pnl"] > 0]
     losses = [r for r in rows if r["pnl"] <= 0]
     pf = (sum(r["pnl"] for r in wins) / abs(sum(r["pnl"] for r in losses))) if losses and sum(r["pnl"] for r in losses) else float("inf")
