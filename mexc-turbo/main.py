@@ -205,8 +205,10 @@ def run_check(cfg, client, scanner, risk, executor, tg):
             if info is None:
                 item("Điểm đa khung M1/M3/M5", False, "không lấy được dữ liệu đa khung")
             else:
+                _bias_txt = ", ".join("{} {}".format(k, v["name"])
+                                      for k, v in info["bias_regimes"].items())
                 print(f"     • bias khung lớn (M15/M60/H4): {info['bias']:+.0f} "
-                      f"({', '.join(f'{k} {v['name']}' for k, v in info['bias_regimes'].items())})")
+                      f"({_bias_txt})")
                 for d in ("long", "short"):
                     sd = info["scored"].get(d)
                     if sd:
