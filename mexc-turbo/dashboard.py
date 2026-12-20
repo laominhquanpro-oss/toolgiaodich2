@@ -190,6 +190,14 @@ def overview_page():
     body += '<h2>🎯 Điểm vào lệnh đa khung (M1/M3/M5 + bias M15/M60/H4)</h2><div id="scores"><p class="sub">Đang tải…</p></div>'
     body += '<h2>Xu hướng thị trường hiện tại</h2><div id="regimes"><p class="sub">Đang tải…</p></div>'
     body += '<h2>Vị thế đang mở</h2><div id="positions"><p class="sub">Đang tải…</p></div>'
+    body += ('<h2>⛔ Dừng khẩn cấp</h2><p class="sub">Tắt AUTO ngay lập tức (không tự đóng vị thế đang mở — '
+             'SL/TP phía sàn vẫn bảo vệ). Bật lại bằng F5 hoặc /auto on.</p>'
+             '<button onclick="emg()" style="background:#e5484d;color:#fff;border:0;padding:10px 18px;'
+             'border-radius:8px;font-weight:700;cursor:pointer">DỪNG AUTO NGAY</button> '
+             '<span id="emgmsg" class="sub"></span>'
+             '<script>async function emg(){if(!confirm("Tắt AUTO ngay? Vị thế đang mở vẫn giữ nguyên với SL/TP."))return;'
+             'const r=await fetch("/api/emergency-stop",{method:"POST"});const d=await r.json();'
+             'document.getElementById("emgmsg").textContent=d.msg||"Đã tắt AUTO";}</script>')
     js = f"""
 drawEquity('eq', {json.dumps(st['equity_r'])});
 async function refresh(){{
@@ -269,6 +277,56 @@ def strategies_page():
     return _page("Chiến lược", "strategies", body)
 
 
+def _health():
+    """Sức khỏe hệ thống cho /api/health (v6): heartbeat, feed, vị thế, sổ bóng, đĩa."""
+    import time as _time
+    cfg, ex, sc = _ctx.get("cfg"), _ctx.get("executor"), _ctx.get("scanner")
+    hb = {}
+    try:
+        with open(os.path.join(BASE, "heartbeat.json"), encoding="utf-8") as f:
+            hb = json.load(f)
+    except Exception:
+        pass
+    now = _time.time()
+    def _size(path):
+        try:
+            return os.path.getsize(path)
+        except Exception:
+            return 0
+    candles_bytes = 0
+    try:
+        cd = os.path.join(BASE, "candles")
+        if os.path.isdir(cd):
+            candles_bytes = sum(_size(os.path.join(cd, x)) for x in os.listdir(cd))
+    except Exception:
+        pass
+    sh_n = 0
+    try:
+        sh = getattr(sc, "shadow", None) if sc else None
+        if sh is not None:
+            sh_n = sh.stats()["overall"]["n"]
+    except Exception:
+        pass
+    try:
+        from config import VERSION
+    except Exception:
+        VERSION = "?"
+    return {
+        "version": VERSION,
+        "ok": bool(hb) and (now - float(hb.get("ts", 0)) < 120),
+        "heartbeat_age_s": round(now - float(hb.get("ts", now)), 1) if hb else None,
+        "mode": getattr(ex, "mode", None) if ex else None,
+        "auto": getattr(ex, "auto_on", None) if ex else None,
+        "paused": hb.get("paused"),
+        "n_open": hb.get("n_open"),
+        "err_streak": hb.get("err_streak"),
+        "shadow_closed": sh_n,
+        "journal_bytes": _size(os.path.join(BASE, "trades.jsonl")),
+        "candles_bytes": candles_bytes,
+        "ts": now,
+    }
+
+
 def _shadow_section():
     """Sổ bóng (band slots) + tay ngược xu hướng bóng + trọng số họ tham khảo."""
     sc = _ctx.get("scanner")
@@ -293,6 +351,16 @@ def _shadow_section():
 
         out += band_table("Theo vùng điểm — tập đủ cổng (so sánh chốt ngưỡng)", st["by_band_gated"])
         out += f"<div class='note'>{html.escape(str(vd.get('suggestion', '')))}</div>"
+        # v5.1: A/B thoát lệnh trên cùng lệnh bóng
+        ec = st.get("exit_compare_gated") or {}
+        if ec:
+            fx, pa = ec.get("fixed", {}), ec.get("partial15", {})
+            out += "<h3>A/B thoát lệnh (cùng lệnh bóng, tập đủ cổng)</h3>"
+            out += ("<table><tr><th>Kiểu thoát</th><th>Lệnh đã kích hoạt</th><th>Win%</th><th>PF</th><th>Net R</th><th>Avg R</th></tr>"
+                    f"<tr><td>SL/TP cố định</td><td>{fx.get('n', 0)}</td><td>{fx.get('win_pct', 0)}%</td><td>{fx.get('pf', 0)}</td><td>{fx.get('net_r', 0):+.2f}</td><td>{fx.get('avg_r', 0):+.3f}</td></tr>"
+                    f"<tr><td>Chốt 50% tại 1.5R + hòa vốn</td><td>{pa.get('n', 0)}</td><td>{pa.get('win_pct', 0)}%</td><td>{pa.get('pf', 0)}</td><td>{pa.get('net_r', 0):+.2f}</td><td>{pa.get('avg_r', 0):+.3f}</td></tr></table>")
+            out += (f"<p class='sub'>Chênh kỳ vọng partial − cố định: {ec.get('delta_exp', 0):+.3f}R/lệnh "
+                    f"(chỉ bật partial khi ≥ +0.02R qua ≥50 lệnh kích hoạt).</p>")
         out += (f"<p class='sub'>Lệnh bóng đang mở: {st['open_n']} · đang chờ khớp: {st['pending_n']} · "
                 f"tổng lệnh bóng đã đóng: {st['overall']['n']} (PF {st['overall']['pf']}, net {st['overall']['net_r']:+.2f}R)</p>")
         # trọng số họ thích ứng (chỉ hiển thị)
@@ -317,9 +385,39 @@ def _shadow_section():
             out += (f"<tr><td>{k}</td><td>{g['n']}</td><td>{g['win']}%</td><td>{g['pf']}</td>"
                     f"<td class='{cls}'>{g['net_r']:+.2f}</td><td class='{cls}'>{g['avg_r']:+.3f}</td></tr>")
         out += "</table>"
-        out += f"<p class='sub'>Vị thế ngược bóng đang mở: {len(cst['open'])}. Cần ≥50 lệnh mới xét thăng cấp (tiêu chí chốt trước).</p>"
+        n_all = cst["all"]["n"]
+        pf_all = cst["all"]["pf"]
+        if n_all < 30:
+            verdict_c = f"Cần thêm {30 - n_all} lệnh bóng nữa mới xét thăng cấp/khai tử (tiêu chí: ≥30 lệnh, PF ≥1.3 thăng cấp, PF <0.8 khai tử)."
+        elif isinstance(pf_all, (int, float)) and pf_all < 0.8:
+            verdict_c = "KHAI TỬ: PF <0.8 sau ≥30 lệnh — tay ngược strict không có lợi thế, tắt COUNTER_SHADOW_ENABLED."
+        elif isinstance(pf_all, (int, float)) and pf_all >= 1.3:
+            verdict_c = "ỨNG VIÊN THĂNG CẤP: PF ≥1.3 sau ≥30 lệnh — xét đưa vào paper thật rủi ro nhỏ sau khi xem kỹ từng lệnh."
+        else:
+            verdict_c = "Tiếp tục ghi bóng: PF chưa chạm ngưỡng thăng cấp (1.3) hay khai tử (0.8)."
+        out += f"<div class='note'>{html.escape(verdict_c)}</div>"
+        out += f"<p class='sub'>Vị thế ngược bóng đang mở: {len(cst['open'])}.</p>"
     except Exception as e:  # noqa: BLE001
         out += f"<p class='sub'>Tay ngược bóng chưa sẵn sàng: {html.escape(str(e))}</p>"
+    # v5.1: tay bóng Min60 elite-12 đối chứng
+    try:
+        es = getattr(sc, "elite_shadow", None) if sc else None
+        if es is None:
+            from elite_shadow import EliteShadow
+            es = EliteShadow(cfg=_ctx.get("cfg"))
+        est = es.stats()
+        a = est["all"]
+        out += "<h3>🏆 Tay bóng Min60 elite-12 (đối chứng hệ khung nhỏ)</h3>"
+        out += ("<table><tr><th>Tập</th><th>Lệnh</th><th>Win%</th><th>PF</th><th>Net R</th><th>Avg R</th></tr>"
+                f"<tr><td>Tất cả</td><td>{a['n']}</td><td>{a['win']}%</td><td>{a['pf']}</td><td>{a['net_r']:+.2f}</td><td>{a['avg_r']:+.3f}</td></tr>")
+        for sym, g in est["by_symbol"].items():
+            out += (f"<tr><td>{html.escape(sym)}</td><td>{g['n']}</td><td>{g['win']}%</td><td>{g['pf']}</td>"
+                    f"<td>{g['net_r']:+.2f}</td><td>{g['avg_r']:+.3f}</td></tr>")
+        out += "</table>"
+        out += (f"<p class='sub'>Vị thế elite bóng đang mở: {len(est['open'])}. "
+                f"Backtest lịch sử elite: PF 1.25/180 ngày. Sau 4–8 tuần, hệ nào PF cao hơn trên cùng giai đoạn thì hệ đó được xét tiền thật.</p>")
+    except Exception as e:  # noqa: BLE001
+        out += f"<p class='sub'>Tay bóng elite chưa sẵn sàng: {html.escape(str(e))}</p>"
     return out
 
 
@@ -347,6 +445,17 @@ def report_page():
     body += group_table("Theo vùng điểm vào lệnh", st.get("by_score_band", {}))
     body += group_table("Theo phiên (giờ UTC lúc vào lệnh)", st.get("by_session", {}))
     body += group_table("Theo giờ UTC", st.get("by_hour", {}))
+    # v5.1: kết luận khóa giờ theo tiêu chí chốt trước (PF <0.8 qua ≥100 lệnh)
+    _sess = st.get("by_session", {})
+    _bad = [k for k, g in _sess.items()
+            if g.get("n", 0) >= 100 and isinstance(g.get("pf"), (int, float)) and g["pf"] < 0.8]
+    if _bad:
+        body += (f"<div class='note'>Phiên {', '.join(html.escape(b) for b in _bad)} đạt tiêu chí khóa giờ "
+                 f"(PF &lt;0.8 qua ≥100 lệnh) — cân nhắc đặt BLOCK_HOURS_UTC trong tab Cài đặt.</div>")
+    else:
+        _maxn = max([g.get("n", 0) for g in _sess.values()] or [0])
+        body += (f"<p class='sub'>Khóa giờ: chưa phiên nào đủ tiêu chí (cần ≥100 lệnh/phiên và PF &lt;0.8; "
+                 f"phiên nhiều lệnh nhất hiện có {_maxn} lệnh).</p>")
     body += _shadow_section()
     body += "<h2>Lịch sử lệnh (100 gần nhất)</h2>"
     if rows:
@@ -454,6 +563,12 @@ Sau khi lưu, <b>khởi động lại tool</b> để áp dụng.</div>
 <div><label>Tay ngược xu hướng bóng strict</label><select name="COUNTER_SHADOW_ENABLED">
 <option value="true"{" selected" if e.get('COUNTER_SHADOW_ENABLED','true')=='true' else ''}>Bật (chỉ ghi bóng)</option>
 <option value="false"{" selected" if e.get('COUNTER_SHADOW_ENABLED')=='false' else ''}>Tắt</option></select></div>
+<div><label>Tay bóng Min60 elite-12 (đối chứng)</label><select name="ELITE_SHADOW_ENABLED">
+<option value="true"{" selected" if e.get('ELITE_SHADOW_ENABLED','true')=='true' else ''}>Bật (chỉ ghi bóng)</option>
+<option value="false"{" selected" if e.get('ELITE_SHADOW_ENABLED')=='false' else ''}>Tắt</option></select></div>
+<div><label>Ghi nến M1 vĩnh viễn (xây dữ liệu dài hạn)</label><select name="CANDLE_RECORD">
+<option value="true"{" selected" if e.get('CANDLE_RECORD','true')=='true' else ''}>Bật — lưu candles/ trên máy</option>
+<option value="false"{" selected" if e.get('CANDLE_RECORD')=='false' else ''}>Tắt</option></select></div>
 <div><label>Funding guard (chặn lệnh ngược funding cực đoan)</label><select name="FUNDING_GUARD">
 <option value="warn"{" selected" if e.get('FUNDING_GUARD')=='warn' else ''}>warn — chỉ ghi nhận</option>
 <option value="block"{" selected" if e.get('FUNDING_GUARD','block')=='block' else ''}>block — chặn khi |funding|≥0.05% và ≤30′ tới kỳ</option>
@@ -470,6 +585,7 @@ Sau khi lưu, <b>khởi động lại tool</b> để áp dụng.</div>
 <option value="false"{" selected" if e.get('VOL_FACTOR_ENABLED')=='false' else ''}>Tắt</option></select></div>
 <div><label>Giờ UTC cấm vào lệnh (vd 0,1,2 — trống = không cấm)</label><input name="BLOCK_HOURS_UTC" value="{val('BLOCK_HOURS_UTC','')}"></div>
 <div><label>Watchdog: cảnh báo khi mất feed (phút)</label><input name="WATCHDOG_ALERT_MIN" value="{val('WATCHDOG_ALERT_MIN','5')}"></div>
+<div><label>Token dashboard (trống = không khóa; đặt khi mở dashboard ra mạng LAN)</label><input name="DASHBOARD_TOKEN" value="{val('DASHBOARD_TOKEN','')}"></div>
 </div></div>
 <div class="panel"><h2 style="margin-top:0">🧠 Chiến lược (100 chiến lược · 12 họ)</h2>
 <p class="sub">Tick chọn chiến lược muốn bật. Đồng thuận tính theo HỌ nên bật nhiều biến thể cùng họ không gây trùng lặp.</p>
@@ -500,8 +616,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
-    def _json(self, obj):
-        self._send(json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
+    def _json(self, obj, code=200):
+        self._send(json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8", code=code)
 
     def do_GET(self):
         try:
@@ -512,6 +628,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(strategies_page())
             elif p == "/report":
                 self._send(report_page())
+            elif p == "/api/health":
+                self._json(_health())
             elif p == "/api/stats":
                 self._json(journal.stats(journal.load()))
             elif p == "/api/shadow":
@@ -524,8 +642,13 @@ class Handler(BaseHTTPRequestHandler):
                 if cs is None:
                     from counter_shadow import CounterShadow
                     cs = CounterShadow(cfg=_ctx.get("cfg"))
+                es = getattr(sc, "elite_shadow", None) if sc else None
+                if es is None:
+                    from elite_shadow import EliteShadow
+                    es = EliteShadow(cfg=_ctx.get("cfg"))
                 self._json({"shadow": sh.stats(), "verdict": sh.verdict(),
-                            "weights": sh.adaptive_weights(), "counter": cs.stats()})
+                            "weights": sh.adaptive_weights(), "counter": cs.stats(),
+                            "elite": es.stats()})
             elif p == "/api/regimes":
                 self._json(self._regimes())
             else:
@@ -579,11 +702,38 @@ class Handler(BaseHTTPRequestHandler):
         return {"symbols": symbols, "positions": positions,
                 "threshold": getattr(cfg, "score_threshold", 70) if cfg else 70}
 
+    def _token_ok(self):
+        cfg = _ctx.get("cfg")
+        tok = getattr(cfg, "dashboard_token", "") if cfg else ""
+        if not tok:
+            return True
+        q = parse_qs(urlparse(self.path).query)
+        given = self.headers.get("X-Dashboard-Token") or (q.get("token", [""])[0])
+        return given == tok
+
     def do_POST(self):
         try:
             p = urlparse(self.path).path
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length).decode("utf-8") if length else ""
+            if p == "/api/emergency-stop":
+                if not self._token_ok():
+                    self._json({"ok": False, "msg": "Thiếu token dashboard"}, code=403)
+                    return
+                ex = _ctx.get("executor")
+                if ex is None:
+                    self._json({"ok": False, "msg": "Executor chưa sẵn sàng"}, code=503)
+                    return
+                ex.set_auto(False)
+                try:
+                    ex.notify("⛔ DỪNG KHẨN CẤP từ dashboard: AUTO đã TẮT. Vị thế đang mở giữ nguyên SL/TP phía sàn.")
+                except Exception:
+                    pass
+                self._json({"ok": True, "msg": "AUTO đã TẮT. Bật lại bằng F5 hoặc /auto on."})
+                return
+            if p in ("/settings", "/api/test-api") and not self._token_ok():
+                self._send("Thiếu token dashboard", code=403)
+                return
             if p == "/api/test-api":
                 e = read_env()
                 try:

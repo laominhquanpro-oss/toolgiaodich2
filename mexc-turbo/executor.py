@@ -468,7 +468,7 @@ class Executor:
     def _trail_new_sl(self, p, price):
         """SL mới theo TRAIL_MODE (chỉ siết về phía có lợi, không bao giờ nới). None = giữ nguyên."""
         mode = getattr(self.cfg, "trail_mode", "off")
-        if mode == "off":
+        if mode == "off" or meta.get("adopted"):
             return None
         r = self._r_now(p, price)
         p["best_r"] = max(p.get("best_r", 0.0), r)
@@ -490,7 +490,7 @@ class Executor:
     def _live_trail(self, sym, meta, price):
         """Siết SL live bằng plan order bổ sung (chỉ dời về phía có lợi). Lỗi -> cảnh báo tay."""
         mode = getattr(self.cfg, "trail_mode", "off")
-        if mode == "off":
+        if mode == "off" or meta.get("adopted"):
             return
         try:
             if mode == "partial" and not meta.get("partial_done") \
@@ -673,6 +673,52 @@ class Executor:
                 self.risk.clear_halt()
             st = "BẬT" if self.auto_on else "TẮT"
         return True, f"AUTO {st}" + (" (đã bỏ chặn lỗ ngày)" if self.auto_on else "")
+
+    def reconcile_startup(self):
+        """Đối chiếu vị thế sàn khi khởi động (v6): nhận quản lý vị thế đang mở.
+
+        Vị thế mở từ phiên trước (tool tắt giữa chừng) được nạp vào _live_meta
+        với cờ adopted để monitor ghi nhật ký khi đóng và watchdog không báo
+        nhầm 'vị thế ngoài tool'. SL/TP gốc không đọc lại được từ sàn nên
+        trailing không tự siết cho vị thế adopted (tránh dời SL sai).
+        Trả về số vị thế đã nhận.
+        """
+        if self.mode != "live" or not self.cfg.has_api:
+            return 0
+        try:
+            positions = self.client.get_positions()
+        except Exception as e:  # noqa: BLE001
+            self.notify(f"⚠️ Đối chiếu khởi động lỗi: {e}")
+            return 0
+        n = 0
+        for p in positions:
+            sym = p.get("symbol")
+            if not sym or sym in self._live_meta:
+                continue
+            try:
+                vol = float(p.get("holdVol") or 0)
+                entry = float(p.get("holdAvgPrice") or p.get("openAvgPrice") or 0)
+                ptype = int(p.get("positionType") or 1)  # 1 long, 2 short (MEXC)
+                direction = "long" if ptype == 1 else "short"
+                if vol <= 0 or entry <= 0:
+                    continue
+                self._live_meta[sym] = {
+                    "dir": direction, "entry": entry, "sl": 0.0, "sl0": entry,
+                    "tp": 0.0, "vol": vol, "lev": float(p.get("leverage") or self.cfg.leverage),
+                    "used_plan": False, "by": "adopted-startup", "regime": "",
+                    "score": 0.0, "ts_open": None, "ts": int(time.time()),
+                    "families": "", "fam_scores": {}, "atr_pct": None,
+                    "funding_rate": None, "best_r": 0.0, "partial_done": True,
+                    "adopted": True, "gone": 0,
+                }
+                self.tracked_plans[sym] = 0
+                n += 1
+                self.notify(f"🔎 Đối chiếu khởi động: nhận quản lý vị thế {sym} {direction.upper()} "
+                            f"vol {vol:g} @ {fmt(entry)} (mở từ phiên trước — trailing tắt cho vị thế này, "
+                            f"hãy kiểm tra SL/TP trên app MEXC)")
+            except Exception:
+                continue
+        return n
 
     def set_auto(self, on):
         with self.lock:

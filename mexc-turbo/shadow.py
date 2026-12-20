@@ -383,10 +383,16 @@ class ShadowBook:
                 pen["would_be_live"] = bool(
                     pen["score"] >= self.score_threshold
                     and pen["gate_pass"] and pen["min_sl_ok"])
+                # v5.1: biến thể thoát lệnh song song "chốt 50% tại +1.5R + BE"
+                pen["p_sl"] = sl
+                pen["partial_r"] = None
+                pen["p_exit"] = None
+                pen["p_reason"] = None
                 self._open[key] = pen
             # 2) cập nhật lệnh đang mở (kể cả lệnh vừa khớp — như backtest)
             for key in [k for k in self._open if k[0] == symbol]:
                 pos = self._open[key]
+                self._update_partial_variant(pos, ts, o, h, l, c)
                 exit_price, reason = None, None
                 if pos["dir"] == "long":
                     if l <= pos["sl"]:
@@ -410,6 +416,54 @@ class ShadowBook:
             self._save_snapshot()
         return closed
 
+    def _update_partial_variant(self, pos, ts, o, h, l, c):
+        """Biến thể partial15 chạy song song trên cùng lệnh bóng (v5.1 A/B thoát lệnh).
+
+        Chốt 50% khi giá thuận lợi chạm +1.5R, phần còn lại dời SL về hòa vốn.
+        Thoát của phần còn lại xét độc lập (SL trước TP như bản cố định).
+        """
+        if pos.get("p_exit") is not None:
+            return
+        d, entry, dist = pos["dir"], pos["entry"], pos["dist"]
+        p_sl = pos.get("p_sl", pos["sl"])
+        # thoát phần còn lại với p_sl hiện tại
+        xp, rs = None, None
+        if d == "long":
+            if l <= p_sl:
+                xp, rs = p_sl, ("BE" if p_sl == entry and pos["sl"] != entry else "SL")
+            elif h >= pos["tp"]:
+                xp, rs = pos["tp"], "TP"
+        else:
+            if h >= p_sl:
+                xp, rs = p_sl, ("BE" if p_sl == entry and pos["sl"] != entry else "SL")
+            elif l <= pos["tp"]:
+                xp, rs = pos["tp"], "TP"
+        if xp is None and ts - pos["ts_open"] >= self.max_hold_min * 60:
+            xp, rs = float(c), "TIME"
+        if xp is not None:
+            pos["p_exit"], pos["p_reason"] = float(xp), rs
+            return
+        # kích hoạt chốt 50% tại +1.5R (xét sau thoát, áp dụng từ nến sau)
+        if pos.get("partial_r") is None:
+            trig = entry + 1.5 * dist if d == "long" else entry - 1.5 * dist
+            hit = (h >= trig) if d == "long" else (l <= trig)
+            if hit:
+                cost = (entry * self.cost_side + trig * self.cost_side) / dist
+                pos["partial_r"] = round(1.5 - cost, 4)
+                pos["p_sl"] = entry
+
+    def _partial_r(self, pos, fixed_exit_price):
+        """R của biến thể partial15 cho một lệnh bóng vừa đóng (None nếu chưa kích hoạt)."""
+        if pos.get("partial_r") is None:
+            return None
+        d, entry, dist = pos["dir"], pos["entry"], pos["dist"]
+        xp = pos.get("p_exit")
+        if xp is None:
+            xp = fixed_exit_price
+        gross = ((xp - entry) / dist) if d == "long" else ((entry - xp) / dist)
+        cost = (entry * self.cost_side + xp * self.cost_side) / dist
+        return round(0.5 * pos["partial_r"] + 0.5 * (gross - cost), 4)
+
     def _close_row(self, pos, exit_price, reason, ts_close):
         entry, dist = pos["entry"], pos["dist"]
         gross = ((exit_price - entry) / dist if pos["dir"] == "long"
@@ -426,6 +480,7 @@ class ShadowBook:
             "gross_r": round(gross, 4),
             "cost_r": round(cost_r, 4),
             "r": round(gross - cost_r, 4),
+            "r_partial": self._partial_r(pos, exit_price),
         })
         return row
 
@@ -469,7 +524,18 @@ class ShadowBook:
         for r in rows:
             by_symbol.setdefault(r.get("symbol", "?"), []).append(r)
         by_symbol = {k: grp(v) for k, v in sorted(by_symbol.items())}
+        # v5.1: A/B thoát lệnh trên cùng lệnh bóng (chỉ lệnh có r_partial mới so được)
+        paired = [r for r in rows if r.get("r_partial") is not None]
+        gated_paired = [r for r in paired if _is_gated(r)]
+        def exit_cmp(sub):
+            fx = _group_stats([float(r["r"]) for r in sub])
+            pa = _group_stats([float(r["r_partial"]) for r in sub])
+            return {"fixed": fx, "partial15": pa,
+                    "delta_exp": round(pa["avg_r"] - fx["avg_r"], 3),
+                    "n_triggered": len(sub)}
         return {
+            "exit_compare": exit_cmp(paired),
+            "exit_compare_gated": exit_cmp(gated_paired),
             "overall": grp(rows),
             "by_band": by_band,
             "by_band_gated": by_band_gated,

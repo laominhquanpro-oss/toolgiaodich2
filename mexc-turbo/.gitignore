@@ -5,6 +5,9 @@ shadow.jsonl
 shadow_open.json
 counter_shadow.jsonl
 counter_shadow_open.json
+elite_shadow.jsonl
+elite_shadow_open.json
+candles/
 heartbeat.json
 backup/
 __pycache__/

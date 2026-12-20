@@ -287,3 +287,37 @@ mexc-turbo/
   cảnh báo lợi thế khung nhỏ có thể là chế độ thị trường, vì vậy paper + sổ bóng là trọng tài
   cuối cùng, và Min60 elite (PF 1,25/180 ngày) là phương án dự phòng có bằng chứng dài hạn tốt nhất.
   Rủi ro mặc định hạ xuống 0,5%/lệnh (DD backtest 26,9% ở 1%).
+
+## 🔬 v5.1: đối chứng trực tiếp + tự xây dữ liệu dài hạn
+
+- **Tay bóng Min60 elite-12**: chạy song song hệ M1/M3/M5 trên cùng dữ liệu thật
+  (đồng thuận họ trên Min60, khớp open M1 kế tiếp, thoát xét trên M1). Tab Báo cáo
+  hiện PF elite cạnh sổ bóng khung nhỏ — sau 4–8 tuần, hệ nào thắng trên cùng
+  giai đoạn thì hệ đó được xét tiền thật.
+- **A/B thoát lệnh trong sổ bóng**: mỗi lệnh bóng tính cả hai kiểu thoát —
+  SL/TP cố định và chốt 50% tại 1,5R + hòa vốn — trên cùng một lệnh. Chỉ bật
+  partial khi chênh kỳ vọng ≥ +0,02R qua ≥50 lệnh kích hoạt.
+- **Ghi nến M1 vĩnh viễn** (`candles/{cặp}_m1.jsonl`): MEXC chỉ giữ ~31 ngày M1;
+  tool tự tích lũy từ hôm nay để vài tháng nữa có dữ liệu walk-forward 90+ ngày
+  thật. File này là dữ liệu quan trọng, giữ vĩnh viễn, không đẩy GitHub.
+- **Kết luận tự động**: tay ngược bóng có verdict thăng cấp/khai tử (≥30 lệnh,
+  PF ≥1,3 / <0,8); phiên giờ có verdict khóa giờ (≥100 lệnh/phiên, PF <0,8).
+
+## 🏭 v6.0: chuẩn production
+
+- **Khóa live 2 lớp**: `TRADE_MODE=live` chỉ chạy khi có API key **và**
+  `LIVE_ACK=TOI_HIEU_RUI_RO` trong `.env`; khởi động live đếm ngược 10 giây.
+  Kiểm tra cấu hình chạy cả khi khởi động lẫn `--check`.
+- **Lệch đồng hồ**: tool đo lệch giờ máy so với MEXC; lệch >10 giây thì chặn live
+  (chữ ký API chết khi đồng hồ lệch).
+- **Log xoay vòng** `logs/tool.log` (5MB × 5 file): mọi thông báo, cảnh báo
+  watchdog và lỗi đều có dấu vết để truy vết sau sự cố.
+- **API bền**: GET tự thử lại 3 lần khi 429/5xx/timeout; POST đặt lệnh không
+  bao giờ tự thử lại để tránh lệnh trùng.
+- **Đối chiếu khi khởi động**: vị thế live mở từ phiên trước được nhận quản lý
+  (ghi nhật ký khi đóng; trailing tắt cho vị thế adopted, kiểm tra SL/TP trên app).
+- **Dashboard production**: `/api/health` (heartbeat, feed, sổ bóng, dung lượng
+  dữ liệu), nút **DỪNG KHẨN CẤP** tắt AUTO ngay, `DASHBOARD_TOKEN` khóa thao tác
+  POST khi mở dashboard ra mạng LAN.
+- **`run_production.bat`**: tự khởi động lại khi crash (tối đa 10 lần);
+  `check.bat` kiểm tra Python ≥3.9. Xem `CHANGELOG.md` để biết lịch sử phiên bản.
