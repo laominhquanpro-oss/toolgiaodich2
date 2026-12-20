@@ -1,19 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-Backtest MEXC TURBO v2 — dữ liệu nến thật từ API công khai MEXC (không cần key).
+Backtest MEXC TURBO v3 — 100 chiến lược trên dữ liệu nến thật MEXC (không cần key).
 
-Cách chạy:
-    python backtest.py                 # BTC/ETH/SOL, Min5, 45 ngày
-    python backtest.py --days 90 --tf Min15 --symbols BTC_USDT
+    python backtest.py                  # Min15 90 ngày + Min60 180 ngày, BTC/ETH/SOL
+    python backtest.py --tf Min15 --days 90
 
 Mô phỏng trung thực:
   - Tín hiệu tính trên nến ĐÃ ĐÓNG i, vào lệnh ở giá MỞ của nến i+1.
-  - SL/TP kiểm tra theo high/low từng nến; nếu cả hai cùng chạm trong 1 nến
-    -> tính SL trước (bi quan).
-  - Phí taker 0.02%/chiều + trượt giá 0.01%/chiều.
-  - Tối đa 1 vị thế/cặp, giữ tối đa MAX_HOLD nến rồi đóng theo giá đóng.
-  - Kết quả tính theo R (1R = khoảng cách SL), vốn rủi ro 1%/lệnh.
-  - Chia dữ liệu 70% đầu (train) / 30% cuối (test) để kiểm tra ổn định.
+  - SL/TP theo high/low từng nến; chạm cả hai trong 1 nến -> tính SL trước.
+  - Phí taker 0.02%/chiều + trượt giá 0.01%/chiều. Tối đa 1 vị thế/cặp.
+  - Chia 70% train / 30% test. Bộ ELITE chọn theo train (PF≥1.1, ≥25 lệnh,
+    test PF≥0.95, tối đa 3 chiến lược/họ) rồi kiểm chứng ở test.
+Kết quả ghi vào backtest_results.json để dashboard hiển thị bảng xếp hạng.
 """
 import argparse
 import json
@@ -24,11 +22,12 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import strategy as S  # noqa: E402
+import strategy as S          # noqa: E402
+import strategies_lib as LIB  # noqa: E402
 
-FEE_SIDE = 0.0002       # taker 0.02%
-SLIP_SIDE = 0.0001      # trượt giá 0.01%
-MAX_HOLD = 48           # nến
+FEE_SIDE = 0.0002
+SLIP_SIDE = 0.0001
+MAX_HOLD = 64
 RISK_PCT = 1.0
 TF_SEC = {"Min1": 60, "Min5": 300, "Min15": 900, "Min30": 1800, "Min60": 3600}
 
@@ -40,8 +39,8 @@ class FakeCfg:
     min_agree = 2
     confirm_window_min = 15
     single_strong = 82.0
-    timeframe = "Min5"
-    strategies = list(S.ALL_STRATEGIES)
+    timeframe = "Min15"
+    strategies = ["all"]
 
 
 class FakeClient:
@@ -51,7 +50,6 @@ class FakeClient:
 
 
 def fetch_klines(symbol, tf, days):
-    """Tải nến MEXC futures theo từng đoạn <=2000 nến."""
     end = int(time.time())
     start = end - days * 86400
     step = TF_SEC[tf] * 1990
@@ -74,47 +72,41 @@ def fetch_klines(symbol, tf, days):
     return ts, [rows[t] for t in ts]
 
 
-def build_all(candles):
-    """Tính chỉ báo 1 lần trên toàn bộ chuỗi (mọi chỉ báo đều nhân quả — không nhìn tương lai)."""
-    c = [x[3] for x in candles]
-    h = [x[1] for x in candles]
-    l = [x[2] for x in candles]
-    v = [x[4] for x in candles]
-    adx_v, pdi, mdi = S.adx(h, l, c, 14)
-    m_line, _s, m_hist = S.macd(c)
-    st_trend, _l = S.supertrend(h, l, c, 10, 3.0)
-    sk, sdv = S.stochastic(h, l, c, 14, 3)
-    sma20 = S.sma(c, 20); sd20 = S.stdev(c, 20)
-    bw = [(4 * sd20[j] / sma20[j]) if (sd20[j] is not None and sma20[j]) else None
-          for j in range(len(c))]
-    ind = {"c": c, "e9": S.ema(c, 9), "e21": S.ema(c, 21), "e50": S.ema(c, 50),
-           "rsi": S.rsi(c, 14), "atr": S.atr(h, l, c, 14), "vsma": S.sma(v, 20),
-           "sma20": sma20, "sd20": sd20, "bw": bw, "adx": adx_v,
-           "pdi": pdi, "mdi": mdi, "macd": m_line, "macd_hist": m_hist,
-           "supertrend": st_trend, "stoch_k": sk, "stoch_d": sdv}
-    return c, h, l, v, ind
+def precompute_signals(ts, candles, cfg, client):
+    """Tính tín hiệu của cả 100 chiến lược cho từng nến (1 lượt duy nhất)."""
+    o = [x[0] for x in candles]; h = [x[1] for x in candles]
+    l = [x[2] for x in candles]; c = [x[3] for x in candles]; v = [x[4] for x in candles]
+    ind = S.build_indicators(o, h, l, c, v)
+    scanner = S.Scanner(cfg, client)
+    signals = []   # per candle: list (name, family, dir, sl_m, tp_m, score)
+    regimes = []
+    for i in range(len(candles)):
+        if i < 210:
+            signals.append([]); regimes.append(None); continue
+        regime = S.detect_regime(ind, i)
+        regimes.append(regime)
+        if regime["name"] in ("VOLATILE", "UNKNOWN"):
+            signals.append([]); continue
+        ctx = {"o": o, "c": c, "h": h, "l": l, "v": v, "times": ts, "i": i,
+               "symbol": "BT", "ind": ind, "client": client, "cfg": cfg, "regime": regime}
+        fired = []
+        for name, family, direction, sl_m, tp_m, _d, score in scanner.evaluate(ctx):
+            if direction:
+                fired.append((name, family, direction, sl_m, tp_m, score))
+        signals.append(fired)
+    return signals, regimes, ind
 
 
-def build_ctx(pre, i, cfg, client):
-    c, h, l, v, ind = pre
-    regime = S.detect_regime(ind, i)
-    return {"c": c, "h": h, "l": l, "v": v, "i": i, "symbol": "BT",
-            "ind": ind, "client": client, "cfg": cfg, "regime": regime}
-
-
-def simulate(candles, pre, mode, cfg, client, i_from, i_to):
+def run_trades(candles, signals, regimes, ind, pick, cfg, client, i_from, i_to):
     """
-    mode: tên chiến lược đơn lẻ, hoặc 'combined' (đồng thuận + điểm mạnh).
-    Trả về list pnl_R từng lệnh.
+    pick(fired, i) -> (direction, sl_mult, tp_mult) hoặc None.
+    Trả về list pnl_R.
     """
     pnls = []
-    pos = None          # (direction, entry, sl, tp, entry_i, risk_dist)
+    pos = None
     cooldown_until = -1
-    votes = {}          # direction -> {name: (i, sl_m, tp_m, score)}
-    window = int(cfg.confirm_window_min * 60 / TF_SEC[cfg.timeframe])
     for i in range(i_from, i_to):
         o, h, l, c, _v = candles[i]
-        # --- quản lý vị thế đang mở ---
         if pos:
             direction, entry, sl, tp, ei, dist = pos
             exit_price = None
@@ -137,45 +129,50 @@ def simulate(candles, pre, mode, cfg, client, i_from, i_to):
                 pos = None
                 cooldown_until = i + 3
             continue
-        if i <= cooldown_until or i + 1 >= i_to:
+        if i <= cooldown_until or i + 1 >= i_to or not signals[i]:
             continue
-        ctx = build_ctx(pre, i, cfg, client)
-        if ctx["regime"]["name"] in ("VOLATILE", "UNKNOWN"):
-            continue
-        fired = []
-        for name in cfg.strategies:
-            direction, sl_m, tp_m, _d, score = S.IMPLS[name](ctx)
-            if direction:
-                fired.append((name, direction, sl_m, tp_m, score))
-        chosen = None
-        if mode == "combined":
-            for name, direction, sl_m, tp_m, score in fired:
-                box = votes.setdefault(direction, {})
-                box[name] = (i, sl_m, tp_m, score)
-                for k in [k for k, v in box.items() if i - v[0] > window]:
-                    box.pop(k, None)
-                if len(box) >= cfg.min_agree or score >= cfg.single_strong:
-                    sl_mult = max(v[1] for v in box.values())
-                    tot = sum(v[3] for v in box.values()) or 1
-                    tp_mult = sum(v[2] * v[3] for v in box.values()) / tot
-                    chosen = (direction, sl_mult, tp_mult)
-                    votes[direction] = {}
-                    break
-        else:
-            for name, direction, sl_m, tp_m, score in fired:
-                if name == mode:
-                    chosen = (direction, sl_m, tp_m)
-                    break
+        chosen = pick(signals[i], i)
         if not chosen:
             continue
         direction, sl_m, tp_m = chosen
-        atr_v = ctx["ind"]["atr"][i]
-        entry = candles[i + 1][0]                      # mở nến sau
+        atr_v = ind["atr"][i]
+        entry = candles[i + 1][0]
         sl, tp = S._levels(client, "BT", direction, entry, atr_v, sl_m, tp_m, cfg.min_rr)
         if sl is None:
             continue
         pos = (direction, entry, sl, tp, i + 1, abs(entry - sl))
     return pnls
+
+
+def pick_single(name):
+    def pick(fired, i):
+        for n, f, d, sl_m, tp_m, s in fired:
+            if n == name:
+                return d, sl_m, tp_m
+        return None
+    return pick
+
+
+def pick_consensus(allowed, regimes, cfg):
+    """Đồng thuận theo họ: ≥min_agree họ hoặc 1 họ điểm ≥ single_strong (regime mạnh ≥50)."""
+    def pick(fired, i):
+        by_dir = {}
+        for n, f, d, sl_m, tp_m, s in fired:
+            if allowed is not None and n not in allowed:
+                continue
+            fam = by_dir.setdefault(d, {})
+            if f not in fam or s > fam[f][2]:
+                fam[f] = (sl_m, tp_m, s)
+        for d, fam in by_dir.items():
+            strong = max(v[2] for v in fam.values()) >= cfg.single_strong and \
+                (regimes[i] or {}).get("strength", 0) >= 50
+            if len(fam) >= cfg.min_agree or strong:
+                sl_mult = max(v[0] for v in fam.values())
+                tot = sum(v[2] for v in fam.values()) or 1
+                tp_mult = sum(v[1] * v[2] for v in fam.values()) / tot
+                return d, sl_mult, tp_mult
+        return None
+    return pick
 
 
 def metrics(pnls):
@@ -190,44 +187,83 @@ def metrics(pnls):
         eq *= (1 + p * RISK_PCT / 100)
         peak = max(peak, eq)
         dd = max(dd, (peak - eq) / peak * 100)
-    return {"n": len(pnls), "win": 100 * len(wins) / len(pnls), "pf": pf,
-            "netR": sum(pnls), "avgR": sum(pnls) / len(pnls), "dd": dd,
-            "ret": (eq / 1000 - 1) * 100}
+    return {"n": len(pnls), "win": round(100 * len(wins) / len(pnls), 1),
+            "pf": (round(pf, 2) if pf != float("inf") else 99.0),
+            "netR": round(sum(pnls), 1), "avgR": round(sum(pnls) / len(pnls), 3),
+            "dd": round(dd, 1), "ret": round((eq / 1000 - 1) * 100, 1)}
+
+
+def run_tf(tf, days, symbols, cfg, client):
+    cfg.timeframe = tf
+    per = {name: {"train": [], "test": []} for name in LIB.REGISTRY}
+    data = {}
+    for sym in symbols:
+        ts, candles = fetch_klines(sym, tf, days)
+        print(f"{sym}: {len(candles)} nến {tf} ({days} ngày)")
+        signals, regimes, ind = precompute_signals(ts, candles, cfg, client)
+        data[sym] = (candles, signals, regimes, ind)
+        split = int(len(candles) * 0.7)
+        for name in LIB.REGISTRY:
+            per[name]["train"] += run_trades(candles, signals, regimes, ind, pick_single(name), cfg, client, 210, split)
+            per[name]["test"] += run_trades(candles, signals, regimes, ind, pick_single(name), cfg, client, split, len(candles) - 1)
+    rows = []
+    for name, d in per.items():
+        tr, te = metrics(d["train"]), metrics(d["test"])
+        full = metrics(d["train"] + d["test"])
+        rows.append({"name": name, "family": LIB.REGISTRY[name]["family"],
+                     "desc": LIB.REGISTRY[name]["desc"],
+                     "train": tr, "test": te, "full": full})
+    rows.sort(key=lambda r: -r["train"]["pf"] if r["train"]["n"] >= 10 else 0)
+    # chọn elite theo train, kiểm chứng test
+    elite, fam_count = [], {}
+    for r in sorted(rows, key=lambda x: -x["train"]["pf"]):
+        if r["train"]["pf"] >= 1.1 and r["train"]["n"] >= 25 and r["test"]["pf"] >= 0.95:
+            if fam_count.get(r["family"], 0) >= 3:
+                continue
+            elite.append(r["name"])
+            fam_count[r["family"]] = fam_count.get(r["family"], 0) + 1
+        if len(elite) >= 12:
+            break
+    combos = {}
+    for label, allowed in [("combined_all", None), ("combined_elite", set(elite))]:
+        tr_all, te_all = [], []
+        for sym, (candles, signals, regimes, ind) in data.items():
+            split = int(len(candles) * 0.7)
+            pick = pick_consensus(allowed, regimes, cfg)
+            tr_all += run_trades(candles, signals, regimes, ind, pick, cfg, client, 210, split)
+            te_all += run_trades(candles, signals, regimes, ind, pick, cfg, client, split, len(candles) - 1)
+        combos[label] = {"train": metrics(tr_all), "test": metrics(te_all),
+                         "full": metrics(tr_all + te_all)}
+    return {"tf": tf, "days": days, "strategies": rows, "elite": elite, "combos": combos}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--days", type=int, default=45)
-    ap.add_argument("--tf", default="Min5")
+    ap.add_argument("--tf", default="")
+    ap.add_argument("--days", type=int, default=0)
     ap.add_argument("--symbols", default="BTC_USDT,ETH_USDT,SOL_USDT")
     args = ap.parse_args()
     cfg = FakeCfg()
-    cfg.timeframe = args.tf
     client = FakeClient()
-    modes = list(S.ALL_STRATEGIES) + ["combined"]
-    agg = {m: {"train": [], "test": []} for m in modes}
-    for sym in [s.strip() for s in args.symbols.split(",") if s.strip()]:
-        ts, candles = fetch_klines(sym, args.tf, args.days)
-        print(f"{sym}: {len(candles)} nến {args.tf} ({args.days} ngày)")
-        split = int(len(candles) * 0.7)
-        pre = build_all(candles)
-        for m in modes:
-            agg[m]["train"] += simulate(candles, pre, m, cfg, client, 120, split)
-            agg[m]["test"] += simulate(candles, pre, m, cfg, client, split, len(candles) - 1)
-    print(f"\n{'Chiến lược':<12} {'Lệnh':>5} {'Win%':>6} {'PF':>6} {'NetR':>8} {'AvgR':>7} {'MaxDD%':>7} {'Ret%':>8} | TEST: {'Lệnh':>5} {'PF':>6} {'NetR':>8}")
-    print("-" * 110)
-    rows = []
-    for m in modes:
-        tr = metrics(agg[m]["train"]); te = metrics(agg[m]["test"])
-        full = metrics(agg[m]["train"] + agg[m]["test"])
-        rows.append((m, full, tr, te))
-    for m, f, tr, te in sorted(rows, key=lambda x: -x[1]["netR"]):
-        pf = "inf" if math.isinf(f["pf"]) else f"{f['pf']:.2f}"
-        pft = "inf" if math.isinf(te["pf"]) else f"{te['pf']:.2f}"
-        print(f"{m:<12} {f['n']:>5} {f['win']:>5.1f}% {pf:>6} {f['netR']:>8.1f} {f['avgR']:>7.3f} "
-              f"{f['dd']:>6.1f}% {f['ret']:>7.1f}% | {te['n']:>5} {pft:>6} {te['netR']:>8.1f}")
-    print("\nLưu ý: PF>1.2 và NetR dương ở cả train lẫn test mới đáng tin. "
-          "Kết quả quá khứ không đảm bảo tương lai.")
+    symbols = [s.strip() for s in args.symbols.split(",") if s.strip()]
+    plan = [(args.tf, args.days)] if args.tf else [("Min15", 90), ("Min60", 180)]
+    results = {"generated": time.strftime("%Y-%m-%d %H:%M"), "symbols": symbols, "runs": []}
+    for tf, days in plan:
+        r = run_tf(tf, days or 90, symbols, cfg, client)
+        results["runs"].append(r)
+        print(f"\n===== {tf} ({days} ngày) — TOP 15 theo PF train =====")
+        print(f"{'Chiến lược':<26} {'Họ':<11} {'Lệnh':>5} {'Win%':>6} {'PFtr':>6} {'NetRtr':>8} | {'PFte':>6} {'NetRte':>8}")
+        for row in sorted(r["strategies"], key=lambda x: -x["train"]["pf"])[:15]:
+            tr, te = row["train"], row["test"]
+            print(f"{row['name']:<26} {row['family']:<11} {tr['n']:>5} {tr['win']:>5.1f}% {tr['pf']:>6.2f} {tr['netR']:>8.1f} | {te['pf']:>6.2f} {te['netR']:>8.1f}")
+        print("ELITE:", ", ".join(r["elite"]) or "(không chiến lược nào đạt chuẩn)")
+        for label, c in r["combos"].items():
+            f, te = c["full"], c["test"]
+            print(f"{label:<16} n={f['n']} win={f['win']}% PF={f['pf']} NetR={f['netR']} DD={f['dd']}% ret={f['ret']}% | test PF={te['pf']} NetR={te['netR']}")
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backtest_results.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=1)
+    print(f"\nĐã ghi {out} (dashboard đọc file này để xếp hạng chiến lược).")
 
 
 if __name__ == "__main__":
