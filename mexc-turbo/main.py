@@ -44,29 +44,88 @@ def _expected_skip(txt):
     return any(k in txt for k in _EXPECTED)
 
 
-def scanner_loop(cfg, scanner, executor, risk, notify):
-    """Vòng quét chính: tìm tín hiệu -> vào lệnh (AUTO) -> giám sát SL/TP + chặn lỗ ngày."""
+def _heartbeat(cfg, executor, state, last_ok, err_streak):
+    try:
+        import json as _json
+        import os as _os
+        path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "heartbeat.json")
+        n_open = len(getattr(executor, "paper_positions", {}) or {}) + len(getattr(executor, "_live_meta", {}) or {})
+        with open(path, "w", encoding="utf-8") as f:
+            _json.dump({"ts": time.time(), "mode": executor.mode, "auto": executor.auto_on,
+                        "paused": bool(state.get("paused")), "n_open": n_open,
+                        "last_feed_ok": last_ok, "err_streak": err_streak}, f)
+    except Exception:
+        pass
+
+
+def scanner_loop(cfg, scanner, executor, risk, notify, state=None):
+    """Vòng quét chính: tìm tín hiệu -> vào lệnh (AUTO) -> giám sát SL/TP + chặn lỗ ngày.
+
+    Watchdog v5: feed giá cũ >90s cấm mở lệnh mới; mất feed > WATCHDOG_ALERT_MIN phút
+    hoặc 3 vòng lỗi liên tiếp -> tắt AUTO (halt, chờ người bật lại bằng F5//auto on),
+    cảnh báo lặp mỗi phút khi còn lệnh live. Không tự đóng lệnh khi mất mạng.
+    """
+    state = state if state is not None else {"paused": False}
+    last_ok = time.time()
+    err_streak = 0
+    last_alert = 0.0
+    halted_by_watchdog = False
     while True:
         t0 = time.time()
+        feed_ok = False
         try:
-            events = scanner.scan(cfg.watchlist)
+            events = [] if state.get("paused") else scanner.scan(cfg.watchlist)
 
             prices = {}
             for sym in cfg.watchlist:
                 k = scanner.cache.get(sym, cfg.timeframe)
                 if k:
                     prices[sym] = float(k["close"][-1])
+            if state.get("paused"):
+                feed_ok = True
+                last_ok = time.time()
+            elif prices or events:
+                feed_ok = True
+                last_ok = time.time()
+                err_streak = 0
+            stale = time.time() - last_ok
+            block_new = stale > 90
+            if (stale > getattr(cfg, "watchdog_alert_min", 5.0) * 60 or err_streak >= 3) and not halted_by_watchdog:
+                halted_by_watchdog = True
+                if executor.auto_on:
+                    executor.auto_on = False
+                n_live = len(getattr(executor, "_live_meta", {}) or {})
+                notify(f"🚨 WATCHDOG: mất feed/API {stale / 60:.1f} phút (lỗi liên tiếp {err_streak}) — "
+                       f"đã TẮT AUTO. {'Đang có ' + str(n_live) + ' lệnh LIVE: VÀO APP MEXC KIỂM TRA/ĐÓNG TAY nếu cần. ' if n_live else ''}"
+                       f"Xem SU-CO.md. Bật lại AUTO bằng F5 khi mạng ổn định.")
+            if halted_by_watchdog and feed_ok and stale <= 90:
+                halted_by_watchdog = False
+                notify("✅ WATCHDOG: feed đã trở lại. AUTO vẫn TẮT — bấm F5 hoặc /auto on để bật lại khi bạn sẵn sàng.")
+            if halted_by_watchdog and time.time() - last_alert > 60:
+                last_alert = time.time()
+                n_live = len(getattr(executor, "_live_meta", {}) or {})
+                if n_live:
+                    notify(f"🚨 WATCHDOG nhắc lại: vẫn mất feed {stale / 60:.1f} phút, còn {n_live} lệnh LIVE — kiểm tra app MEXC ngay.")
+            _heartbeat(cfg, executor, state, last_ok, err_streak)
 
             for ev in events:
                 if ev[0] == "vote":
                     _, vsym, vdir, vname, agree, need = ev
                     print(f"[phiếu] {vsym} {vdir.upper()} ← '{vname}' ({agree}/{need})")
                     continue
+                if ev[0] == "score":
+                    _, ssym, sdir, sscore, sth = ev
+                    if sscore >= sth - 10:
+                        print(f"[điểm] {ssym} {sdir.upper()} {sscore}/100 (ngưỡng {sth})")
+                    continue
                 s = ev[1]
                 first = not risk.signal_recent(s.symbol)
                 if first:
                     risk.mark_signal(s.symbol)
-                if executor.auto_on:
+                if executor.auto_on and block_new:
+                    if first:
+                        notify(f"⛔ Bỏ qua {s.symbol}: feed giá cũ {stale:.0f}s (>90s) — watchdog cấm mở lệnh mới")
+                elif executor.auto_on:
                     ok, txt = executor.open(
                         direction=s.direction, symbol=s.symbol, sig=s, source="auto"
                     )
@@ -81,7 +140,20 @@ def scanner_loop(cfg, scanner, executor, risk, notify):
                     )
 
             executor.monitor(prices)
+            # đối chiếu vị thế sàn vs meta nội bộ mỗi vòng live (reconciliation nhẹ)
+            if executor.is_live and cfg.has_api:
+                try:
+                    exch = {p["symbol"] for p in executor.client.get_positions()}
+                    meta_syms = set(getattr(executor, "_live_meta", {}) or {})
+                    extra = exch - meta_syms
+                    if extra and time.time() - last_alert > 300:
+                        last_alert = time.time()
+                        notify(f"⚠️ Đối chiếu: sàn có vị thế {', '.join(sorted(extra))} mà tool không quản lý "
+                               f"(mở tay/ngoài tool?) — tool sẽ không trailing/ghi nhật ký cho các vị thế này.")
+                except Exception:
+                    err_streak += 1
         except Exception as e:  # noqa: BLE001
+            err_streak += 1
             print(f"[quét] {type(e).__name__}: {e}")
 
         dt = time.time() - t0
@@ -128,25 +200,47 @@ def run_check(cfg, client, scanner, risk, executor, tg):
 
     # 3) chiến lược (đa chiến lược + đồng thuận)
     try:
+        if getattr(cfg, "mtf_mode", False):
+            info = scanner.score_of(cfg.focus_symbol)
+            if info is None:
+                item("Điểm đa khung M1/M3/M5", False, "không lấy được dữ liệu đa khung")
+            else:
+                print(f"     • bias khung lớn (M15/M60/H4): {info['bias']:+.0f} "
+                      f"({', '.join(f'{k} {v['name']}' for k, v in info['bias_regimes'].items())})")
+                for d in ("long", "short"):
+                    sd = info["scored"].get(d)
+                    if sd:
+                        print(f"     • điểm {d.upper()}: {sd['score']}/100 "
+                              f"(chiến lược {sd['strat']}, họ {len(sd['families'])}, bias {sd['bias_c']:.0f}) "
+                              f"← {', '.join(sd['names'][:4])}")
+                    else:
+                        print(f"     • điểm {d.upper()}: 0/100 (chưa có tín hiệu)")
+                best = max((sd["score"] for sd in info["scored"].values()), default=0)
+                item("Điểm đa khung M1/M3/M5", True,
+                     f"điểm cao nhất {best}/100 — ngưỡng vào lệnh {cfg.score_threshold}"
+                     + (" → ĐỦ ĐIỂM VÀO LỆNH" if best >= cfg.score_threshold else " → chưa đủ điểm"))
         rows = scanner.report(cfg.focus_symbol)
         if rows is None:
             item("Chiến lược tính toán", False, "không lấy được nến")
         else:
-            need = min(cfg.min_agree, len(cfg.strategies))
-            by_dir = {"long": [], "short": []}
+            need = cfg.min_agree
+            import strategies_lib as _lib
+            fams = {"long": set(), "short": set()}
+            names = {"long": [], "short": []}
             for name, d, diag in rows:
-                print(f"     • {name:<9} {'✅ ' + d.upper() if d else '—      '} {diag}")
-                if d:
-                    by_dir[d].append(name)
-            best = max(len(v) for v in by_dir.values())
+                print(f"     • {name:<24} {'✅ ' + d.upper() if d else '—      '} {diag}")
+                if d and name in _lib.REGISTRY:
+                    fams[d].add(_lib.REGISTRY[name]["family"])
+                    names[d].append(name)
+            best = max(len(v) for v in fams.values())
             if best >= need:
-                dirs = [k for k, v in by_dir.items() if len(v) >= need]
-                item("Chiến lược (đa chiến lược)", True,
-                     f"🟢 TÍN HIỆU ĐỒNG THUẬN {need}/{need}: {', '.join(by_dir[dirs[0]])}"
+                dirs = [k for k, v in fams.items() if len(v) >= need]
+                item("Chiến lược (100 chiến lược × họ)", True,
+                     f"🟢 ĐỒNG THUẬN {len(fams[dirs[0]])}/{need} họ: {', '.join(names[dirs[0]])}"
                      f" → {dirs[0].upper()} (sẽ vào lệnh nếu AUTO bật)")
             else:
-                item("Chiến lược (đa chiến lược)", True,
-                     f"chưa đủ đồng thuận (đang {best}/{need} — cần ≥{need} chiến lược cùng hướng)")
+                item("Chiến lược (100 chiến lược × họ)", True,
+                     f"chưa đủ đồng thuận họ (đang {best}/{need} họ — xem tab Chiến lược trên dashboard)")
     except Exception as e:  # noqa: BLE001
         item("Chiến lược (đa chiến lược)", False, str(e))
 
@@ -271,8 +365,9 @@ def main():
         risk.begin_day(cfg.paper_balance)
 
     # các thread nền
+    state = {"paused": False}
     threading.Thread(
-        target=scanner_loop, args=(cfg, scanner, executor, risk, notify), daemon=True
+        target=scanner_loop, args=(cfg, scanner, executor, risk, notify, state), daemon=True
     ).start()
 
     if tg.enabled and cfg.tg_chat_id:
@@ -280,7 +375,7 @@ def main():
     elif tg.enabled and not cfg.tg_chat_id:
         print("⚠️ Có TG_BOT_TOKEN nhưng thiếu TG_CHAT_ID — chạy:  python main.py --getchat")
 
-    hk_ok, hk_msg = HK.register(cfg, executor, notify)
+    hk_ok, hk_msg = HK.register(cfg, executor, notify, scanner=scanner, state=state)
     print(("✅ " if hk_ok else "⚠️ ") + hk_msg)
 
     if not args.no_dashboard:

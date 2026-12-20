@@ -37,6 +37,7 @@ class Executor:
         self._seq = 0
 
         self.tracked_plans = {}         # symbol -> số lần liên tiếp không thấy vị thế
+        self._live_meta = {}            # symbol -> meta lệnh live (trailing + nhật ký)
         self.paper_positions = {}       # symbol -> dict
         self.last_prices = {}
         self._guard_ts = 0.0
@@ -121,6 +122,18 @@ class Executor:
         if not ok:
             return False, f"Bỏ qua {symbol}: {why}"
 
+        # trần rủi ro danh mục: BTC/ETH/SOL tương quan cao, chặn dồn cùng hướng
+        open_list = []
+        if self.is_live:
+            for p in self.client.get_positions():
+                open_list.append({"direction": "long" if p["positionType"] == 1 else "short"})
+        else:
+            for _s, p in self.paper_positions.items():
+                open_list.append({"direction": p["direction"]})
+        ok, why = risk.can_open_portfolio(direction, open_list)
+        if not ok:
+            return False, f"Bỏ qua {symbol}: {why}"
+
         # đã có / đang có vị thế ngược -> đóng trước (đổi chiều)
         existing = self._positions_of(symbol)
         for pos in existing:
@@ -151,8 +164,22 @@ class Executor:
 
         # khối lượng theo % rủi ro
         balance = self._balance_for_sizing()
+        # trần notional danh mục: tổng notional đang mở + lệnh mới ≤ 8× vốn
+        try:
+            open_notional = 0.0
+            if self.is_live:
+                for p in self.client.get_positions():
+                    open_notional += float(p.get("holdVol") or 0) * self.client.contract_size(p["symbol"]) * float(p.get("holdAvgPrice") or entry)
+            else:
+                for _s, p in self.paper_positions.items():
+                    open_notional += p["vol"] * p.get("cs", 1.0) * p["entry"]
+            if open_notional >= balance * getattr(cfg, "max_portfolio_notional_x", 8.0):
+                return False, f"Bỏ qua {symbol}: trần notional danh mục {cfg.max_portfolio_notional_x}× vốn đã đầy"
+        except Exception:
+            pass
         if vol is None:
-            vol, margin, risk_amt = risk.size_vol(balance, entry, sl, symbol)
+            vol, margin, risk_amt = risk.size_vol(balance, entry, sl, symbol,
+                                                  vol_factor=getattr(sig, "vol_factor", 1.0))
             if vol <= 0:
                 return False, (
                     f"{symbol}: không đủ vốn cho kích thước tối thiểu "
@@ -173,10 +200,10 @@ class Executor:
         if not self.is_live:
             return self._paper_open(symbol, direction, vol, entry, sl, tp, lev, margin, risk_amt, src_txt, sig)
 
-        return self._live_open(symbol, direction, vol, sl, tp, lev, margin, risk_amt, entry, src_txt)
+        return self._live_open(symbol, direction, vol, sl, tp, lev, margin, risk_amt, entry, src_txt, sig)
 
     # ---------- LIVE ----------
-    def _live_open(self, symbol, direction, vol, sl, tp, lev, margin, risk_amt, entry_ref, src_txt):
+    def _live_open(self, symbol, direction, vol, sl, tp, lev, margin, risk_amt, entry_ref, src_txt, sig=None):
         cfg = self.cfg
         side = 1 if direction == "long" else 3   # 1 mở long, 3 mở short
         base = {
@@ -220,6 +247,19 @@ class Executor:
             ok_plan, plan_note = self._place_plan_fallback(symbol, direction, vol, sl, tp, lev)
             if not ok_plan:
                 plan_note = ("⚠️ KHÔNG gắn được TP/SL tự động — VÀO APP ĐẶT SL NGAY! " + plan_note)
+
+        self._live_meta[symbol] = {
+            "dir": direction, "entry": fill, "sl": sl, "sl0": sl, "tp": tp,
+            "vol": vol, "lev": lev, "used_plan": used_plan, "gone": 0,
+            "atr": getattr(sig, "atr", 0.0) or abs(fill - sl) / 3.0,
+            "by": getattr(sig, "by", "") or src_txt, "regime": getattr(sig, "regime", ""),
+            "score": getattr(sig, "score", 0.0), "families": getattr(sig, "families", ""),
+            "fam_scores": getattr(sig, "fam_scores", {}), "atr_pct": getattr(sig, "atr_pct", None),
+            "funding_rate": getattr(sig, "funding_rate", None),
+            "ts": time.time(), "ts_open": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "best_r": 0.0, "partial_done": False,
+        }
+        self.tracked_plans.setdefault(symbol, 0)
 
         txt = (
             f"{'🟢' if direction == 'long' else '🔴'} {direction.upper()} {symbol} [{src_txt}] LIVE\n"
@@ -275,7 +315,13 @@ class Executor:
             "by": getattr(sig, "by", "") or src_txt,
             "regime": getattr(sig, "regime", ""),
             "score": getattr(sig, "score", 0.0),
+            "families": getattr(sig, "families", ""),
+            "fam_scores": getattr(sig, "fam_scores", {}),
+            "atr_pct": getattr(sig, "atr_pct", None),
+            "funding_rate": getattr(sig, "funding_rate", None),
             "ts_open": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "sl0": sl, "best_r": 0.0, "partial_done": False,
+            "atr": getattr(sig, "atr", 0.0) or abs(entry - sl) / 3.0,
         }
         self.risk.mark_traded(symbol)
         txt = (
@@ -331,6 +377,21 @@ class Executor:
                 self.client.create_order(req)
                 results.append(float(pos["holdVol"]))
             self.risk.mark_traded(symbol)
+            meta = self._live_meta.pop(symbol, None)
+            self.tracked_plans.pop(symbol, None)
+            if meta:
+                price = self._last_price(symbol) or meta["entry"]
+                try:
+                    cs = self.client.contract_size(symbol)
+                except Exception:
+                    cs = 1.0
+                pnl = ((price - meta["entry"]) if meta["dir"] == "long" else (meta["entry"] - price)) * meta["vol"] * cs
+                journal.record(symbol, meta["dir"], meta["entry"], price, meta["sl0"], meta["tp"], pnl,
+                               "manual", by=meta.get("by", ""), regime=meta.get("regime", ""),
+                               score=meta.get("score", 0.0), mode="live", vol=meta["vol"],
+                               ts_open=meta.get("ts_open"), families=meta.get("families", ""),
+                               fam_scores=meta.get("fam_scores", {}), atr_pct=meta.get("atr_pct"),
+                               funding_rate=meta.get("funding_rate"), ts_open_epoch=meta.get("ts"))
             txt = f"✋ ĐÃ ĐÓNG {symbol} (LIVE) — {len(results)} vị thế, market"
         else:
             p = self.paper_positions.pop(symbol, None)
@@ -339,10 +400,12 @@ class Executor:
             price = self._last_price(symbol)
             pnl = self._paper_pnl(p, price)
             self.risk.paper_balance += pnl
-            journal.record(symbol, p["dir"], p["entry"], price, p["sl"], p["tp"], pnl,
+            journal.record(symbol, p["dir"], p["entry"], price, p["sl0"] if p.get("sl0") else p["sl"], p["tp"], pnl,
                            "manual", by=p.get("by", ""), regime=p.get("regime", ""),
                            score=p.get("score", 0.0), mode="paper", vol=p["vol"],
-                           ts_open=p.get("ts_open"))
+                           ts_open=p.get("ts_open"), families=p.get("families", ""),
+                           fam_scores=p.get("fam_scores", {}), atr_pct=p.get("atr_pct"),
+                           funding_rate=p.get("funding_rate"), ts_open_epoch=p.get("ts"))
             txt = (
                 f"✋ ĐÃ ĐÓNG {symbol} (PAPER) @ {fmt(price)} — "
                 f"{'LÃI' if pnl >= 0 else 'LỖI'} {fmt(abs(pnl), 2)} USDT "
@@ -395,6 +458,74 @@ class Executor:
         return (exit_price - p["entry"]) * d * p["vol"] * cs
 
     # ================= GIÁM SÁT =================
+    # ---------- trailing / hòa vốn (v5, mặc định TẮT — chỉ bật khi backtest thắng) ----------
+    def _r_now(self, p, price):
+        dist = abs(p["entry"] - (p.get("sl0") or p["sl"]))
+        if dist <= 0:
+            return 0.0
+        return ((price - p["entry"]) / dist) if p["dir"] == "long" else ((p["entry"] - price) / dist)
+
+    def _trail_new_sl(self, p, price):
+        """SL mới theo TRAIL_MODE (chỉ siết về phía có lợi, không bao giờ nới). None = giữ nguyên."""
+        mode = getattr(self.cfg, "trail_mode", "off")
+        if mode == "off":
+            return None
+        r = self._r_now(p, price)
+        p["best_r"] = max(p.get("best_r", 0.0), r)
+        new_sl = None
+        if mode in ("be", "partial") and r >= getattr(self.cfg, "trail_be_r", 1.0):
+            new_sl = p["entry"]
+        if mode == "atr" and r >= getattr(self.cfg, "trail_atr_r", 1.5):
+            atr = p.get("atr") or abs(p["entry"] - (p.get("sl0") or p["sl"])) / 3.0
+            cand = price - self.cfg.trail_atr_mult * atr if p["dir"] == "long" else price + self.cfg.trail_atr_mult * atr
+            # trailing ATR vẫn giữ sàn hòa vốn một khi đã qua 1R
+            if r >= 1.0:
+                cand = max(cand, p["entry"]) if p["dir"] == "long" else min(cand, p["entry"])
+            new_sl = cand
+        if new_sl is None:
+            return None
+        better = new_sl > p["sl"] if p["dir"] == "long" else new_sl < p["sl"]
+        return new_sl if better else None
+
+    def _live_trail(self, sym, meta, price):
+        """Siết SL live bằng plan order bổ sung (chỉ dời về phía có lợi). Lỗi -> cảnh báo tay."""
+        mode = getattr(self.cfg, "trail_mode", "off")
+        if mode == "off":
+            return
+        try:
+            if mode == "partial" and not meta.get("partial_done") \
+                    and self._r_now(meta, price) >= getattr(self.cfg, "trail_be_r", 1.0):
+                half_vol = self.client.round_vol(sym, meta["vol"] / 2)
+                if half_vol >= self.client.min_vol(sym):
+                    side = 4 if meta["dir"] == "long" else 2
+                    req = {"symbol": sym, "vol": half_vol, "side": side,
+                           "type": self.cfg.market_order_type, "openType": self.cfg.open_type,
+                           "leverage": meta["lev"], "externalOid": self._next_oid()}
+                    if self.position_mode == 2:
+                        req["reduceOnly"] = True
+                    self.client.create_order(req)
+                    meta["vol"] -= half_vol
+                    meta["partial_done"] = True
+                    self.notify(f"✂️ CHỐT 50% {sym} (LIVE) @ ≈{fmt(price)} — phần còn lại dời SL về hòa vốn")
+            new_sl = self._trail_new_sl(meta, price)
+            if new_sl is None:
+                return
+            new_sl = self.client.round_price(sym, new_sl)
+            if meta.get("used_plan"):
+                self.client.cancel_plan_all(sym)
+                ok, note = self._place_plan_fallback(sym, meta["dir"], meta["vol"], new_sl, meta["tp"], meta["lev"])
+            else:
+                # SL/TP gắn kèm không sửa trực tiếp được: đặt plan SL bổ sung tại mức mới
+                # (chạm trước SL cũ nên đóng vị thế ở mức tốt hơn).
+                ok, note = self._place_plan_fallback(sym, meta["dir"], meta["vol"], new_sl, meta["tp"], meta["lev"])
+            if ok:
+                meta["sl"] = new_sl
+                self.notify(f"🛡️ SL {sym} (LIVE) dời → {fmt(new_sl)} (trailing {mode})")
+            else:
+                self.notify(f"⚠️ Không dời được SL {sym} (LIVE): {note} — VÀO APP DỜI SL TAY TỚI {fmt(new_sl)}")
+        except Exception as e:  # noqa: BLE001
+            self.notify(f"⚠️ Trailing {sym} (LIVE) lỗi: {type(e).__name__}: {e} — kiểm tra SL trong app")
+
     def monitor(self, prices):
         """Gọi sau mỗi vòng quét: SL/TP paper, dọn plan order live, chặn lỗ ngày."""
         self.last_prices.update(prices)
@@ -409,15 +540,42 @@ class Executor:
                         price = float(k["close"][-1])
                     except Exception:
                         continue
+                # trailing / hòa vốn / chốt từng phần (paper)
+                if getattr(self.cfg, "trail_mode", "off") == "partial" and not p.get("partial_done") \
+                        and self._r_now(p, price) >= getattr(self.cfg, "trail_be_r", 1.0):
+                    half = dict(p)
+                    half_vol = p["vol"] / 2
+                    half["vol"] = half_vol
+                    pnl_half = self._paper_pnl(half, price)
+                    with self.lock:
+                        if sym in self.paper_positions:
+                            p["vol"] -= half_vol
+                            p["partial_done"] = True
+                            p["sl"] = p["entry"]
+                            self.risk.paper_balance += pnl_half
+                    journal.record(sym, p["dir"], p["entry"], price, p.get("sl0") or p["sl"], p["tp"],
+                                   pnl_half, "PARTIAL", by=p.get("by", ""), regime=p.get("regime", ""),
+                                   score=p.get("score", 0.0), mode="paper", vol=half_vol,
+                                   ts_open=p.get("ts_open"), families=p.get("families", ""),
+                                   fam_scores=p.get("fam_scores", {}), atr_pct=p.get("atr_pct"),
+                                   funding_rate=p.get("funding_rate"), ts_open_epoch=p.get("ts"))
+                    self.notify(f"✂️ CHỐT 50% {sym} (PAPER) @ {fmt(price)} — lãi {fmt(pnl_half, 2)} USDT, SL dời về hòa vốn")
+                else:
+                    new_sl = self._trail_new_sl(p, price)
+                    if new_sl is not None:
+                        with self.lock:
+                            if sym in self.paper_positions:
+                                p["sl"] = new_sl
+                        self.notify(f"🛡️ SL {sym} (PAPER) dời → {fmt(new_sl)} (trailing {self.cfg.trail_mode})")
                 hit = None
                 if p["dir"] == "long":
                     if price <= p["sl"]:
-                        hit = ("SL", p["sl"])
+                        hit = ("BE" if p["sl"] == p["entry"] and p.get("sl0") != p["sl"] else "SL", p["sl"])
                     elif price >= p["tp"]:
                         hit = ("TP", p["tp"])
                 else:
                     if price >= p["sl"]:
-                        hit = ("SL", p["sl"])
+                        hit = ("BE" if p["sl"] == p["entry"] and p.get("sl0") != p["sl"] else "SL", p["sl"])
                     elif price <= p["tp"]:
                         hit = ("TP", p["tp"])
                 if hit:
@@ -430,10 +588,12 @@ class Executor:
                             self.risk.paper_balance += pnl
                         else:
                             continue
-                    journal.record(sym, p["dir"], p["entry"], lvl, p["sl"], p["tp"], pnl,
+                    journal.record(sym, p["dir"], p["entry"], lvl, p.get("sl0") or p["sl"], p["tp"], pnl,
                                    kind, by=p.get("by", ""), regime=p.get("regime", ""),
                                    score=p.get("score", 0.0), mode="paper", vol=p["vol"],
-                                   ts_open=p.get("ts_open"))
+                                   ts_open=p.get("ts_open"), families=p.get("families", ""),
+                                   fam_scores=p.get("fam_scores", {}), atr_pct=p.get("atr_pct"),
+                                   funding_rate=p.get("funding_rate"), ts_open_epoch=p.get("ts"))
                     self.notify(
                         f"{'🎯 TP' if kind == 'TP' else '🛑 SL'} {sym} (PAPER) @ {fmt(lvl)} — "
                         f"{'LÃI' if pnl >= 0 else 'LỖI'} {fmt(abs(pnl), 2)} USDT | "
@@ -444,14 +604,20 @@ class Executor:
         if not self.cfg.has_api:
             return
 
-        # --- live: dọn plan order khi vị thế đã biến mất ---
+        # --- live: trailing + ghi nhật ký khi vị thế biến mất + dọn plan treo ---
         for sym in list(self.tracked_plans):
             try:
                 ps = self.client.get_positions(sym)
             except Exception:
                 continue
+            meta = self._live_meta.get(sym)
             if ps:
                 self.tracked_plans[sym] = 0
+                if meta:
+                    meta["gone"] = 0
+                    price = prices.get(sym) or self._last_price(sym)
+                    if price:
+                        self._live_trail(sym, meta, price)
                 continue
             self.tracked_plans[sym] = self.tracked_plans.get(sym, 0) + 1
             if self.tracked_plans[sym] >= 2:
@@ -460,7 +626,29 @@ class Executor:
                 except Exception:
                     pass
                 self.tracked_plans.pop(sym, None)
-                self.notify(f"ℹ️ Vị thế {sym} đã đóng (SL/TP kích hoạt hoặc bạn đóng tay) — đã hủy plan order treo")
+                if meta:
+                    self._live_meta.pop(sym, None)
+                    price = prices.get(sym) or self.last_prices.get(sym) or meta["entry"]
+                    # suy ra giá thoát: chạm TP/SL nào gần giá cuối hơn
+                    if meta["dir"] == "long":
+                        exit_p = meta["tp"] if price >= meta["tp"] else (meta["sl"] if price <= meta["sl"] else price)
+                    else:
+                        exit_p = meta["tp"] if price <= meta["tp"] else (meta["sl"] if price >= meta["sl"] else price)
+                    reason = "TP" if exit_p == meta["tp"] else ("SL" if exit_p == meta["sl"] else "live-close")
+                    try:
+                        cs = self.client.contract_size(sym)
+                    except Exception:
+                        cs = 1.0
+                    pnl = ((exit_p - meta["entry"]) if meta["dir"] == "long" else (meta["entry"] - exit_p)) * meta["vol"] * cs
+                    journal.record(sym, meta["dir"], meta["entry"], exit_p, meta["sl0"], meta["tp"], pnl,
+                                   reason, by=meta.get("by", ""), regime=meta.get("regime", ""),
+                                   score=meta.get("score", 0.0), mode="live", vol=meta["vol"],
+                                   ts_open=meta.get("ts_open"), families=meta.get("families", ""),
+                                   fam_scores=meta.get("fam_scores", {}), atr_pct=meta.get("atr_pct"),
+                                   funding_rate=meta.get("funding_rate"), ts_open_epoch=meta.get("ts"))
+                    self.notify(f"ℹ️ Vị thế {sym} đã đóng ({reason}) — PnL ước tính {fmt(pnl, 2)} USDT, đã ghi nhật ký + hủy plan treo")
+                else:
+                    self.notify(f"ℹ️ Vị thế {sym} đã đóng (SL/TP kích hoạt hoặc bạn đóng tay) — đã hủy plan order treo")
 
         # --- chặn lỗ ngày ---
         now = time.time()
