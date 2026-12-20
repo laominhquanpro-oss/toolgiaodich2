@@ -7,6 +7,7 @@ from decimal import Decimal, ROUND_DOWN
 
 from mexc_api import ApiError
 from strategy import atr as _atr
+import journal
 
 
 def fmt(x, dec=8):
@@ -170,7 +171,7 @@ class Executor:
         src_txt = {"auto": "AUTO", "tg": "TG", "hotkey": "PHÍM"}.get(source, source.upper())
 
         if not self.is_live:
-            return self._paper_open(symbol, direction, vol, entry, sl, tp, lev, margin, risk_amt, src_txt)
+            return self._paper_open(symbol, direction, vol, entry, sl, tp, lev, margin, risk_amt, src_txt, sig)
 
         return self._live_open(symbol, direction, vol, sl, tp, lev, margin, risk_amt, entry, src_txt)
 
@@ -265,12 +266,16 @@ class Executor:
         return True, "✓ đã gắn TP/SL bằng lệnh kích hoạt (7 ngày)"
 
     # ---------- PAPER ----------
-    def _paper_open(self, symbol, direction, vol, entry, sl, tp, lev, margin, risk_amt, src_txt):
+    def _paper_open(self, symbol, direction, vol, entry, sl, tp, lev, margin, risk_amt, src_txt, sig=None):
         self.paper_positions[symbol] = {
             "symbol": symbol, "dir": direction, "vol": vol, "entry": entry,
             "sl": sl, "tp": tp, "lev": lev, "margin": margin,
             "open_type": self.cfg.open_type, "ts": time.time(), "src": src_txt,
             "cs": self.client.contract_size(symbol),
+            "by": getattr(sig, "by", "") or src_txt,
+            "regime": getattr(sig, "regime", ""),
+            "score": getattr(sig, "score", 0.0),
+            "ts_open": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
         self.risk.mark_traded(symbol)
         txt = (
@@ -334,6 +339,10 @@ class Executor:
             price = self._last_price(symbol)
             pnl = self._paper_pnl(p, price)
             self.risk.paper_balance += pnl
+            journal.record(symbol, p["dir"], p["entry"], price, p["sl"], p["tp"], pnl,
+                           "manual", by=p.get("by", ""), regime=p.get("regime", ""),
+                           score=p.get("score", 0.0), mode="paper", vol=p["vol"],
+                           ts_open=p.get("ts_open"))
             txt = (
                 f"✋ ĐÃ ĐÓNG {symbol} (PAPER) @ {fmt(price)} — "
                 f"{'LÃI' if pnl >= 0 else 'LỖI'} {fmt(abs(pnl), 2)} USDT "
@@ -421,6 +430,10 @@ class Executor:
                             self.risk.paper_balance += pnl
                         else:
                             continue
+                    journal.record(sym, p["dir"], p["entry"], lvl, p["sl"], p["tp"], pnl,
+                                   kind, by=p.get("by", ""), regime=p.get("regime", ""),
+                                   score=p.get("score", 0.0), mode="paper", vol=p["vol"],
+                                   ts_open=p.get("ts_open"))
                     self.notify(
                         f"{'🎯 TP' if kind == 'TP' else '🛑 SL'} {sym} (PAPER) @ {fmt(lvl)} — "
                         f"{'LÃI' if pnl >= 0 else 'LỖI'} {fmt(abs(pnl), 2)} USDT | "
