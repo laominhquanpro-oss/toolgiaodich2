@@ -45,16 +45,48 @@ class MexcClient:
         self._sess.headers.update({"User-Agent": "mexc-turbo/1.0"})
 
     # ---------------- PUBLIC ----------------
+    def _get_with_retry(self, url, headers=None):
+        """GET an toàn để thử lại: tối đa 3 lần, backoff 0.5/1/2s khi 429/5xx/timeout.
+
+        Chỉ dùng cho GET (đọc). POST đặt lệnh KHÔNG bao giờ tự thử lại —
+        lệnh có thể đã khớp phía sàn, thử lại mù gây lệnh trùng.
+        """
+        last = None
+        for attempt in range(3):
+            try:
+                r = self._sess.get(url, headers=headers, timeout=self.timeout)
+                if r.status_code == 429 or r.status_code >= 500:
+                    last = ApiError(r.status_code, f"HTTP {r.status_code}")
+                    time.sleep(0.5 * (2 ** attempt))
+                    continue
+                return r
+            except requests.RequestException as e:
+                last = e
+                time.sleep(0.5 * (2 ** attempt))
+        raise last if last else ApiError(-1, "GET failed")
+
     def _public_get(self, path, params=None):
         url = PUB + path
         if params:
             url += "?" + "&".join(f"{k}={_enc(v)}" for k, v in params.items())
-        r = self._sess.get(url, timeout=self.timeout)
+        r = self._get_with_retry(url)
         r.raise_for_status()
         js = r.json()
         if not js.get("success", False):
             raise ApiError(js.get("code", -1), js.get("message", "public error"))
         return js.get("data")
+
+    def server_time_ms(self):
+        """Giờ máy chủ MEXC (ms) qua /contract/ping — kiểm tra lệch đồng hồ."""
+        d = self._public_get("/ping")
+        return int(d)
+
+    def clock_skew_s(self):
+        """Lệch đồng hồ máy so với MEXC (giây, dương = máy nhanh hơn sàn)."""
+        before = time.time() * 1000
+        srv = self.server_time_ms()
+        after = time.time() * 1000
+        return ((before + after) / 2 - srv) / 1000.0
 
     def get_klines(self, symbol, interval="Min5", limit=150):
         """GET /api/v1/contract/kline/{symbol} -> dict {time,open,close,high,low,vol,...}"""
@@ -110,7 +142,11 @@ class MexcClient:
             "Signature": sig,
             "Content-Type": "application/json",
         }
-        r = self._sess.request(method, url, headers=headers, data=body, timeout=self.timeout)
+        if method == "GET":
+            r = self._get_with_retry(url, headers=headers)
+        else:
+            # POST: không tự thử lại (tránh lệnh trùng khi sàn đã nhận lệnh)
+            r = self._sess.request(method, url, headers=headers, data=body, timeout=self.timeout)
         js = r.json()
         if not js.get("success", False):
             raise ApiError(js.get("code", r.status_code), js.get("message", "private error"))

@@ -11,11 +11,14 @@ Chạy:  python main.py          (bình thường)
        python main.py --getchat (lấy Telegram Chat ID)
 """
 import argparse
+import logging
+import logging.handlers
+import os
 import sys
 import threading
 import time
 
-from config import Config
+from config import Config, VERSION
 from mexc_api import MexcClient, ApiError
 import strategy as st
 from risk import RiskManager
@@ -25,6 +28,29 @@ import hotkeys as HK
 
 
 # ---------------------------------------------------------------- helpers
+def setup_logging():
+    """Log xoay vòng logs/tool.log (5MB × 5 file) + console (v6 production)."""
+    log = logging.getLogger("mexc_turbo")
+    if log.handlers:
+        return log
+    log.setLevel(logging.INFO)
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S")
+    try:
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+        os.makedirs(d, exist_ok=True)
+        fh = logging.handlers.RotatingFileHandler(
+            os.path.join(d, "tool.log"), maxBytes=5 * 1024 * 1024,
+            backupCount=5, encoding="utf-8")
+        fh.setFormatter(fmt)
+        log.addHandler(fh)
+    except Exception:
+        pass
+    return log
+
+
+LOG = setup_logging()
+
+
 def fmt_signal(s):
     risk_pct = abs(s.entry - s.sl) / s.entry * 100
     reward_pct = abs(s.tp - s.entry) / s.entry * 100
@@ -175,6 +201,17 @@ def run_check(cfg, client, scanner, risk, executor, tg):
     print("=" * 62)
     print(cfg.summary())
     print("-" * 62)
+
+    # 0) cấu hình + đồng hồ (v6)
+    errors, warnings = cfg.validate()
+    item("Cấu hình hợp lệ (khóa live 2 lớp)", not errors,
+         "; ".join(errors) if errors else ("; ".join(warnings) if warnings else "OK"))
+    try:
+        skew = client.clock_skew_s()
+        item("Đồng hồ máy khớp MEXC", abs(skew) <= 10,
+             f"lệch {skew:+.1f} giây" + ("" if abs(skew) <= 10 else " — bật đặt giờ tự động"))
+    except Exception as e:  # noqa: BLE001
+        item("Đồng hồ máy khớp MEXC", False, str(e))
 
     # 1) API công khai
     price = None
@@ -334,6 +371,7 @@ def main():
 
     def notify(text):
         print(f"[{time.strftime('%H:%M:%S')}] {text}")
+        LOG.info(text.replace("\n", " | "))
         if tg.enabled and cfg.tg_chat_id:
             tg.send(text)
 
@@ -344,11 +382,30 @@ def main():
         run_check(cfg, client, scanner, risk, executor, tg)
         return
 
-    if cfg.trade_mode == "live" and not cfg.has_api:
-        print("❌ TRADE_MODE=live nhưng chưa có MEXC_API_KEY/MEXC_API_SECRET trong .env")
-        print("   -> hoặc tạo key (https://www.mexc.com/user/openapi, cần KYC),")
-        print("   -> hoặc đặt TRADE_MODE=paper để luyện tập.")
+    errors, warnings = cfg.validate()
+    for w in warnings:
+        print(f"⚠️ {w}")
+        LOG.warning(w)
+    if errors:
+        for e in errors:
+            print(f"❌ {e}")
+            LOG.error(e)
+        print("   -> sửa .env (hoặc tab Cài đặt) rồi chạy lại. TRADE_MODE=paper để luyện tập an toàn.")
         sys.exit(1)
+
+    # lệch đồng hồ: chữ ký API chết nếu máy lệch quá ~10 giây so với sàn
+    try:
+        skew = client.clock_skew_s()
+        print(f"🕐 Lệch đồng hồ so với MEXC: {skew:+.1f} giây")
+        LOG.info("clock skew %.1fs", skew)
+        if abs(skew) > 10:
+            msg = "Đồng hồ máy lệch quá 10 giây — bật 'Đặt giờ tự động' trong Windows rồi chạy lại."
+            if cfg.trade_mode == "live":
+                print(f"❌ {msg}")
+                sys.exit(1)
+            print(f"⚠️ {msg}")
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠️ Không kiểm tra được đồng hồ: {e}")
 
     # xác định chế độ vị thế (hedge/oneway) để đóng lệnh & plan order đúng
     if cfg.has_api:
@@ -365,6 +422,14 @@ def main():
             print(f"⚠️ Không lấy được số dư đầu ngày: {e}")
     elif cfg.trade_mode == "paper":
         risk.begin_day(cfg.paper_balance)
+
+    if cfg.trade_mode == "live":
+        executor.reconcile_startup()
+        print("⚠️ CHẾ ĐỘ LIVE — tiền thật. Tool sẽ đếm ngược 10 giây, Ctrl+C để hủy...")
+        for _i in range(10, 0, -1):
+            print(f"   bắt đầu sau {_i} giây...", end="\r")
+            time.sleep(1)
+        print()
 
     # các thread nền
     state = {"paused": False}

@@ -16,6 +16,7 @@ Kiến trúc:
   4. SL/TP tính lại tại thời điểm vào lệnh từ ATR hiện tại, ép RR ≥ MIN_RR.
   Chỉ xét nến ĐÃ ĐÓNG — không repaint.
 """
+import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -648,6 +649,12 @@ class Scanner:
                 self.counter_shadow = CounterShadow(cfg=cfg)
             except Exception:
                 self.counter_shadow = None
+            try:
+                from elite_shadow import EliteShadow
+                self.elite_shadow = EliteShadow(cfg=cfg)
+            except Exception:
+                self.elite_shadow = None
+            self._candle_last_ts = {}
 
     def funding_of(self, symbol):
         """Funding hiện tại (cache 5 phút). Trả (rate, phút_tới_giờ_funding) hoặc (None, None)."""
@@ -810,6 +817,48 @@ class Scanner:
                 "m1_ctx": m1, "m3_ctx": data.get("Min3"), "m5_ctx": m5,
                 "m60_ctx": data.get("Min60"), "vol_factor": round(vol_factor, 3)}
 
+    def _record_candle(self, sym, ts, o, h, l, c):
+        """Ghi nến M1 vĩnh viễn vào candles/{sym}_m1.jsonl (v5.1).
+
+        MEXC chỉ giữ ~31 ngày M1; tự ghi từ hôm nay thì sau 2–3 tháng tool có
+        dữ liệu M1 dài hạn của riêng mình để walk-forward thật. Chống trùng
+        theo ts (restart không ghi lại nến cũ đã có trong file).
+        """
+        if not getattr(self.cfg, "candle_record", True):
+            return
+        import json as _json
+        import time as _time
+        month = _time.strftime("%Y-%m", _time.gmtime(int(ts)))
+        fname = f"{sym}_m1_{month}.jsonl"
+        key = (sym, month)
+        last = self._candle_last_ts.get(key)
+        if last is None:
+            last = -1
+            try:
+                path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "candles", fname)
+                if os.path.exists(path):
+                    with open(path, "rb") as f:
+                        f.seek(0, 2)
+                        size = f.tell()
+                        f.seek(max(0, size - 4096))
+                        tail = f.read().decode("utf-8", "ignore").strip().splitlines()
+                    if tail:
+                        last = int(_json.loads(tail[-1])[0])
+            except Exception:
+                last = -1
+            self._candle_last_ts[key] = last
+        if int(ts) <= last:
+            return
+        try:
+            d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "candles")
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, fname), "a", encoding="utf-8") as f:
+                f.write(_json.dumps([int(ts), o, h, l, c]) + "\n")
+            self._candle_last_ts[key] = int(ts)
+        except Exception:
+            pass
+
     def _shadow_feed(self, sym, info):
         """Nạp nến M1 mới vào sổ bóng + ghi tín hiệu ≥60 (band slots) + tay ngược bóng."""
         try:
@@ -817,10 +866,14 @@ class Scanner:
             if ts and self._shadow_last_ts.get(sym) != ts:
                 self._shadow_last_ts[sym] = ts
                 o, h, l, c = info["m1_last"]
+                self._record_candle(sym, ts, o, h, l, c)
                 if self.shadow:
                     self.shadow.on_candle(sym, ts, o, h, l, c)
                 if self.counter_shadow:
                     self.counter_shadow.on_candle(sym, ts, o, h, l, c)
+                if self.elite_shadow:
+                    self.elite_shadow.on_candle(sym, ts, o, h, l, c)
+                    self.elite_shadow.evaluate(sym, info.get("m60_ctx"), ts)
             if self.shadow and info.get("scored"):
                 for direction, sd in info["scored"].items():
                     self.shadow.observe(

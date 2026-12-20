@@ -55,6 +55,10 @@ def _norm_symbol(sym):
     return sym
 
 
+VERSION = "6.0"
+LIVE_ACK_PHRASE = "TOI_HIEU_RUI_RO"
+
+
 class Config:
     def __init__(self):
         # --- API / Telegram ---
@@ -68,6 +72,8 @@ class Config:
         if mode not in ("paper", "live"):
             mode = "paper"
         self.trade_mode = mode
+        self.live_ack = _s("LIVE_ACK")
+        self.dashboard_token = _s("DASHBOARD_TOKEN")
         self.auto_trade = _b("AUTO_TRADE", True)
         self.paper_balance = _f("PAPER_BALANCE", 1000.0)
 
@@ -137,6 +143,8 @@ class Config:
         if self.shadow_slot_mode not in ("band", "direction"):
             self.shadow_slot_mode = "band"
         self.counter_shadow_enabled = _b("COUNTER_SHADOW_ENABLED", True)
+        self.elite_shadow_enabled = _b("ELITE_SHADOW_ENABLED", True)
+        self.candle_record = _b("CANDLE_RECORD", True)
         # Funding guard: warn (chỉ cảnh báo) | block (chặn vào lệnh ngược funding cực đoan
         # trong cửa sổ trước giờ funding) | off
         self.funding_guard = _s("FUNDING_GUARD", "block").lower()
@@ -188,6 +196,33 @@ class Config:
     def has_api(self):
         return bool(self.api_key and self.api_secret)
 
+    def validate(self):
+        """Kiểm tra cấu hình trước khi chạy (v6). Trả (errors, warnings).
+
+        Khóa live 2 lớp: TRADE_MODE=live chỉ hợp lệ khi có API key VÀ
+        LIVE_ACK đúng cụm xác nhận — tránh bật tiền thật do sửa nhầm .env.
+        """
+        errors, warnings = [], []
+        if self.trade_mode == "live":
+            if not self.has_api:
+                errors.append("TRADE_MODE=live nhưng thiếu MEXC_API_KEY/MEXC_API_SECRET")
+            if self.live_ack != LIVE_ACK_PHRASE:
+                errors.append(
+                    "TRADE_MODE=live nhưng chưa xác nhận rủi ro: đặt "
+                    f"LIVE_ACK={LIVE_ACK_PHRASE} trong .env (chỉ đặt khi đã đạt "
+                    "tiêu chí paper: ≥50 lệnh, PF ≥1.15, MaxDD ≤15%)")
+        if not self.watchlist:
+            errors.append("WATCHLIST trống")
+        if self.risk_pct > 2:
+            warnings.append(f"RISK_PCT={self.risk_pct}% khá cao (khuyến nghị 0.5%)")
+        if self.leverage > 10:
+            warnings.append(f"LEVERAGE={self.leverage}x cao — SL theo ATR vẫn giữ rủi ro % nhưng thanh lý gần hơn")
+        if self.tg_token and not self.tg_chat_id:
+            warnings.append("Có TG_BOT_TOKEN nhưng thiếu TG_CHAT_ID (chạy: python main.py --getchat)")
+        if self.trade_mode == "live" and not self.has_tg:
+            warnings.append("Live mà không có Telegram: cảnh báo watchdog chỉ hiện trên console")
+        return errors, warnings
+
     @property
     def has_tg(self):
         return bool(self.tg_token and self.tg_chat_id)
@@ -214,6 +249,7 @@ class Config:
             f"Đa khung         : {'M1/M3/M5 đánh chính + M15/M60/H4 bias, vào lệnh khi điểm ≥' + str(self.score_threshold) if self.mtf_mode else 'tắt (đơn khung ' + self.timeframe + ')'}",
             f"Sổ bóng          : {'BẬT (slot ' + self.shadow_slot_mode + ')' if self.shadow_enabled else 'TẮT'}"
             f" | ngược xu hướng bóng: {'BẬT' if self.counter_shadow_enabled else 'TẮT'}"
+            f" | elite Min60 bóng: {'BẬT' if self.elite_shadow_enabled else 'TẮT'}"
             f" | funding guard: {self.funding_guard} | trailing: {self.trail_mode}",
         ]
         return "\n".join(lines)
