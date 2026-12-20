@@ -1,0 +1,6 @@
+# Không bao giờ đẩy khóa bí mật và file tạm lên GitHub
+.env
+__pycache__/
+*.pyc
+*.log
+trades.jsonl

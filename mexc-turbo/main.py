@@ -222,6 +222,7 @@ def main():
     ap = argparse.ArgumentParser(description="MEXC TURBO - futures trading tool")
     ap.add_argument("--check", action="store_true", help="kiểm tra cấu hình & kết nối")
     ap.add_argument("--getchat", action="store_true", help="lấy Telegram chat id")
+    ap.add_argument("--no-dashboard", action="store_true", help="không bật dashboard web local")
     args = ap.parse_args()
 
     cfg = Config()
@@ -281,6 +282,13 @@ def main():
 
     hk_ok, hk_msg = HK.register(cfg, executor, notify)
     print(("✅ " if hk_ok else "⚠️ ") + hk_msg)
+
+    if not args.no_dashboard:
+        try:
+            import dashboard
+            dashboard.start(cfg=cfg, executor=executor, scanner=scanner, open_browser=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"⚠️ Không bật được dashboard: {e}")
 
     notify(
         "🚀 MEXC TURBO đã chạy\n" + cfg.summary()

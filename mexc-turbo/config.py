@@ -80,9 +80,9 @@ class Config:
                 wl.append(_norm_symbol(p))
         self.watchlist = wl or ["BTC_USDT"]
 
-        self.timeframe = _s("TIMEFRAME", "Min5")
+        self.timeframe = _s("TIMEFRAME", "Min15")
         if self.timeframe not in _ALLOWED_TF:
-            self.timeframe = "Min5"
+            self.timeframe = "Min15"
         self.scan_interval = max(5.0, _f("SCAN_INTERVAL", 20.0))
         self.focus_symbol = _norm_symbol(_s("SYMBOL", "BTC_USDT"))
 
@@ -98,13 +98,18 @@ class Config:
         self.tp_atr = max(0.3, _f("TP_ATR", 2.4))
         self.min_rr = max(0.1, _f("MIN_RR", 1.3))
 
-        # --- Đa chiến lược + đồng thuận ---
-        valid = ("ema", "breakout", "meanrev")
-        raw_s = _s("STRATEGIES", "ema,breakout,meanrev").lower()
+        # --- Đa chiến lược + đồng thuận + regime ---
+        valid = ("ema", "breakout", "pullback", "macd", "supertrend",
+                 "squeeze", "meanrev", "stoch")
+        # Mặc định theo backtest 20/12/2026 (Min15): pullback+meanrev+supertrend+ema
+        # cho PF cao nhất và ổn định nhất; các chiến lược còn lại bật qua .env khi muốn thử.
+        raw_s = _s("STRATEGIES", "pullback,meanrev,supertrend,ema").lower()
         strat = [x.strip() for x in raw_s.split(",") if x.strip() in valid]
         self.strategies = strat or ["ema"]
         self.min_agree = max(1, _i("MIN_AGREE", 2))
         self.confirm_window_min = max(1.0, _f("CONFIRM_WINDOW_MIN", 15.0))
+        # 1 chiến lược điểm >= ngưỡng này + regime khớp -> vào lệnh không cần chờ đồng thuận
+        self.single_strong = min(100.0, max(50.0, _f("SINGLE_STRONG", 82.0)))
 
         # --- Nâng cao ---
         self.market_order_type = _i("MARKET_ORDER_TYPE", 5)

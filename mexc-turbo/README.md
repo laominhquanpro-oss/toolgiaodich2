@@ -19,8 +19,9 @@ bạn **bấm phím tắt** hoặc **điều khiển qua Telegram** — mọi l�
 
 | Nhóm | Chi tiết |
 |---|---|
-| 🔎 Tự tìm lệnh | **3 chiến lược chạy song song** — EMA cross, Donchian breakout, RSI/Bollinger mean-reversion — chỉ vào lệnh khi **≥2 đồng thuận** trong 15 phút, chỉ trên nến **đã đóng** (không repaint) |
+| 🔎 Tự tìm lệnh | **8 chiến lược + lọc regime thị trường** (TREND/RANGE/VOLATILE bằng ADX + EMA50 + ATR) — vào lệnh khi **≥2 đồng thuận** hoặc 1 chiến lược điểm ≥82, chỉ trên nến **đã đóng** (không repaint) |
 | ⚡ Vào lệnh nhanh | Phím tắt F1/F2 đặt lệnh market qua API (~0.2 giây), luôn kèm **SL/TP** (ATR) |
+| 🖥️ Dashboard | Trang web local `http://127.0.0.1:8765`: **tab Cài đặt** điền API/Telegram, **tab Báo cáo** xem win%/PF/PnL/đường vốn/lịch sử lệnh |
 | 📱 Telegram | Nhận thông báo + ra lệnh từ điện thoại: `/long /short /close /status ...` |
 | 🛡️ Quản trị rủi ro | Rủi ro %/lệnh, trần margin, tối đa N lệnh, **nghỉ giao dịch khi lỗ ngày đạt ngưỡng**, cooldown giữa 2 lệnh |
 | 🧪 Mô phỏng | Chế độ **PAPER** (mặc định): chạy y hệt nhưng không đụng tiền thật — dùng để test |
@@ -75,26 +76,30 @@ Hoặc bấm đúp `check.bat` để kiểm tra, `run.bat` để chạy.
 ```env
 TRADE_MODE=paper          # paper = mô phỏng (MẶC ĐỊNH) | live = lệnh thật
 AUTO_TRADE=true           # tự vào lệnh khi có tín hiệu
-WATCHLIST=BTC_USDT,ETH_USDT,SOL_USDT,...
-TIMEFRAME=Min5            # khung tín hiệu: Min1/Min5/Min15/...
-RISK_PCT=1.0              # rủi ro tối đa 1% vốn cho mỗi lệnh (nên 0.5–2%)
+PAPER_BALANCE=1000        # vốn mô phỏng khi chạy paper
+WATCHLIST=BTC_USDT,ETH_USDT,SOL_USDT
+TIMEFRAME=Min15           # khung tín hiệu (v2 mặc định Min15 — Min5 backtest âm mọi chiến lược)
+RISK_PCT=1.0              # rủi ro tối đa 1% vốn/lệnh (live nên cân nhắc 0.5%)
 MAX_MARGIN_PCT=40         # trần dùng margin/lệnh
 MAX_CONCURRENT=3          # tối đa 3 lệnh cùng lúc
 DAILY_MAX_LOSS_PCT=5      # lỗ 5% vốn đầu ngày -> NGỪNG giao dịch ngày hôm đó
 COOLDOWN_MIN=15           # nghỉ 15 phút sau mỗi lệnh cùng cặp
-LEVERAGE=5                # đòn bẩy (nên 3–10 cho an toàn)
+LEVERAGE=5                # đòn bẩy (nên 3–10)
 MARGIN_MODE=isolated      # cách ly: lỗ chỉ trong từng lệnh
 SL_ATR=1.5                # Stop-Loss = 1.5 × ATR(14)
-TP_ATR=2.4                # Take-Profit = 2.4 × ATR(14)  (RR ≈ 1.6)
+TP_ATR=2.4                # Take-Profit = 2.4 × ATR(14) (RR ≈ 1.6)
 
-# --- Đa chiến lược + đồng thuận ---
-STRATEGIES=ema,breakout,meanrev   # 3 chiến lược chạy song song
-MIN_AGREE=2                       # phải ≥2 cùng hướng mới vào lệnh
-CONFIRM_WINDOW_MIN=15             # phiếu có hiệu lực 15 phút
+# --- Đa chiến lược + đồng thuận + regime (v2) ---
+# 8 chiến lược có sẵn: ema,breakout,pullback,macd,supertrend,squeeze,meanrev,stoch
+STRATEGIES=pullback,meanrev,supertrend,ema   # mặc định theo backtest 20/12/2026
+MIN_AGREE=2               # ≥2 chiến lược cùng hướng mới vào lệnh
+SINGLE_STRONG=82          # hoặc 1 chiến lược điểm ≥82 khớp regime mạnh
+CONFIRM_WINDOW_MIN=15     # phiếu có hiệu lực 15 phút
 ```
 
-**Lần đầu:** giữ `TRADE_MODE=paper` → chạy ít nhất 1–2 ngày, xem tín hiệu & phím tắt
-hoạt động ổn rồi mới đổi `TRADE_MODE=live`.
+**Lần đầu:** giữ nguyên cấu hình trên, `TRADE_MODE=paper` → chạy 1–2 tuần, xem tab Báo cáo trên dashboard rồi mới cân nhắc `TRADE_MODE=live`. Đừng đổi TIMEFRAME/STRATEGIES giữa đợt paper — kết quả sẽ không so được với backtest.
+
+> 💡 Không cần sửa `.env` bằng tay: chạy tool rồi mở tab **Cài đặt** trên dashboard để điền API và thông số.
 
 ---
 
@@ -133,19 +138,26 @@ hoạt động ổn rồi mới đổi `TRADE_MODE=live`.
 
 ---
 
-## 🧠 Chiến lược: 3 + đồng thuận (tóm tắt)
+## 🧠 Chiến lược: 8 chiến lược + regime + đồng thuận (v2)
 
 **3 chiến lược chạy song song trên cùng bộ nến:**
 
-| # | Chiến lược | Cách nhận ra | Sống ở thị trường nào |
-|---|---|---|---|
-| 1 | `ema` — bám xu hướng | EMA(9) cắt EMA(21) đúng hướng EMA(50), RSI 48–72/28–52, vol ok | Trend mạnh |
-| 2 | `breakout` — bùng nổ | Nến đóng vượt biên **Donchian(20)** + vol ≥ trung bình 20 | Trước/sau cú phá vỡ |
-| 3 | `meanrev` — lội dòng | RSI ≤30/≥70 + đóng ngoài dải Bollinger(20,2) **khi ADX ≤ 25** | Đi ngang (tự NGỪNG khi trend) |
+Tool xác định **regime** trước bằng ADX(14) + độ dốc EMA50 + ATR: `TREND_UP / TREND_DOWN / RANGE / VOLATILE` (VOLATILE = đứng ngoài).
 
-**Quy tắc vào lệnh: ≥ `MIN_AGREE` (mặc định 2) chiến lược báo CÙNG HƯỚNG trên cùng cặp
-trong `CONFIRM_WINDOW_MIN` (15) phút** — chỉ 1 phiếu lẻ = bỏ qua (xem log `[phiếu] ema/2 ...`).
-SL/TP lấy phương án **bảo thủ nhất** (SL rộng nhất) trong các phiếu đồng thuận, luôn ép RR ≥ 1.3.
+| # | Chiến lược | Cách nhận ra | Regime |
+|---|---|---|---|
+| 1 | `ema` | EMA(9) cắt EMA(21) đúng hướng EMA(50), RSI + volume | TREND |
+| 2 | `breakout` | Đóng vượt Donchian(20) ≥0.15 ATR + vol ≥1.3× trung bình | TREND |
+| 3 | `pullback` | Giá hồi về EMA21 rồi đóng cắt ngược qua EMA9, RSI quay đầu | TREND |
+| 4 | `macd` | MACD histogram đổi dấu cùng phía 0 và xu hướng EMA50 | TREND |
+| 5 | `supertrend` | Supertrend(10,3) lật chiều + volume không yếu | TREND |
+| 6 | `squeeze` | Bollinger nén (bandwidth phân vị thấp) rồi đóng bung ngoài dải + volume | Thoát nén |
+| 7 | `meanrev` | RSI ≤30/≥70 + đóng ngoài Bollinger, chốt về giữa dải | RANGE |
+| 8 | `stoch` | Stochastic cắt lên từ <22 / cắt xuống từ >78 | RANGE |
+
+**Quy tắc vào lệnh:** ≥ `MIN_AGREE` (mặc định 2) chiến lược đồng thuận cùng hướng trong
+`CONFIRM_WINDOW_MIN` (15) phút, **hoặc** 1 chiến lược đạt điểm ≥ `SINGLE_STRONG` (82) và khớp
+regime mạnh. SL/TP tính lại tại thời điểm vào lệnh (SL bảo thủ nhất trong các phiếu), luôn ép RR ≥ 1.3.
 
 **Bảo vệ vốn:** sizing mất đúng `RISK_PCT` % nếu chạm SL → không cần đoán đúng,
 chỉ cần tuân thủ. Cộng thêm: trần lỗ ngày tự NGỪNG, cooldown chống “nghiện lệnh”,
@@ -156,6 +168,27 @@ thì tự chuyển sang **lệnh kích hoạt (plan order)**; nếu vẫn lỗi 
 để bạn vào app đặt tay (không bao giờ im lặng để position trần).
 
 ---
+
+## 📊 Kết quả backtest v2 (20/12/2026)
+
+Dữ liệu MEXC thật BTC/ETH/SOL, phí taker 0.02% + trượt giá 0.01%/chiều (`python backtest.py --tf Min15 --days 90`):
+
+| Khung | Chiến lược tốt nhất | PF | Ghi chú |
+|---|---|---|---|
+| Min5 | supertrend | 0.94 | Mọi chiến lược đều âm — tránh Min5 |
+| Min15 | pullback | 1.12 | Test 30% cuối PF 1.68 |
+| Min60 | squeeze | 1.24 | Ổn định cả train/test |
+
+Cấu hình mặc định (Min15, pullback+meanrev+supertrend+ema): 382 lệnh/90 ngày, PF 1.16, MaxDD 29% ở rủi ro 1%/lệnh.
+⚠️ Phần train PF 0.93, phần test PF 1.71 — chưa chứng minh bền vững. Chạy paper 1–2 tuần trước khi live.
+
+## 🖥️ Dashboard (cài đặt + báo cáo)
+
+Chạy `python main.py` là dashboard tự mở tại **http://127.0.0.1:8765** (chỉ trên máy bạn):
+tab **Cài đặt** điền API MEXC/Telegram + thông số (lưu vào `.env`, có nút kiểm tra API);
+tab **Báo cáo** xem win%/PF/PnL/R/MaxDD, đường vốn, hiệu quả theo chiến lược/cặp/regime,
+lịch sử lệnh và vị thế đang mở. Mọi lệnh đóng tự ghi vào `trades.jsonl`.
+Chạy riêng dashboard: `python dashboard.py`. Tắt dashboard: `python main.py --no-dashboard`.
 
 ## 🧪 Kiểm tra & xử lý sự cố
 
@@ -183,6 +216,9 @@ mexc-turbo/
 ├── strategy.py     # chỉ báo EMA/RSI/ATR + sinh tín hiệu
 ├── risk.py         # sizing, chặn lỗ ngày, cooldown
 ├── executor.py     # vào/đóng lệnh, SL/TP, paper, giám sát
+├── dashboard.py    # dashboard web local: tab Cài đặt + Báo cáo
+├── journal.py      # nhật ký lệnh -> trades.jsonl
+├── backtest.py     # backtest dữ liệu MEXC thật
 ├── tg.py           # gửi/nhận Telegram
 ├── hotkeys.py      # phím tắt Windows
 ├── .env.example    # bản mẫu cấu hình
