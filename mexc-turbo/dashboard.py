@@ -297,14 +297,22 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
-        p = urlparse(self.path).path
-        if p == "/settings":
-            self._send(settings_page())
-        elif p == "/api/stats":
-            self._send(json.dumps(journal.stats(journal.load()), ensure_ascii=False),
-                       "application/json; charset=utf-8")
-        else:
-            self._send(report_page())
+        try:
+            p = urlparse(self.path).path
+            if p == "/settings":
+                self._send(settings_page())
+            elif p == "/api/stats":
+                self._send(json.dumps(journal.stats(journal.load()), ensure_ascii=False),
+                           "application/json; charset=utf-8")
+            else:
+                self._send(report_page())
+        except Exception as e:  # noqa: BLE001 — không bao giờ trả trang trống
+            import traceback
+            traceback.print_exc()
+            self._send(_page("Lỗi", "report",
+                             f'<div class="note">Dashboard gặp lỗi: {html.escape(str(e))}<br>'
+                             "Xem cửa sổ console của tool để biết chi tiết, hoặc báo lỗi này.</div>"),
+                       code=500)
 
     def do_POST(self):
         p = urlparse(self.path).path
