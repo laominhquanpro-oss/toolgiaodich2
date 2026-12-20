@@ -19,7 +19,7 @@ bạn **bấm phím tắt** hoặc **điều khiển qua Telegram** — mọi l�
 
 | Nhóm | Chi tiết |
 |---|---|
-| 🔎 Tự tìm lệnh | **8 chiến lược + lọc regime thị trường** (TREND/RANGE/VOLATILE bằng ADX + EMA50 + ATR) — vào lệnh khi **≥2 đồng thuận** hoặc 1 chiến lược điểm ≥82, chỉ trên nến **đã đóng** (không repaint) |
+| 🔎 Tự tìm lệnh | **100 chiến lược / 12 họ** bắn trên **M1/M3/M5**, khung lớn M15/M60/H4 làm bias + xác nhận M60; điểm vào lệnh 0–100, chỉ vào khi **điểm ≥70**, chỉ trên nến **đã đóng** (không repaint). Sổ bóng ghi lệnh ảo các vùng điểm 60–69,9 để chốt ngưỡng bằng dữ liệu paper thật |
 | ⚡ Vào lệnh nhanh | Phím tắt F1/F2 đặt lệnh market qua API (~0.2 giây), luôn kèm **SL/TP** (ATR) |
 | 🖥️ Dashboard | Trang web local `http://127.0.0.1:8765`: **tab Cài đặt** điền API/Telegram, **tab Báo cáo** xem win%/PF/PnL/đường vốn/lịch sử lệnh |
 | 📱 Telegram | Nhận thông báo + ra lệnh từ điện thoại: `/long /short /close /status ...` |
@@ -78,7 +78,7 @@ TRADE_MODE=paper          # paper = mô phỏng (MẶC ĐỊNH) | live = lệnh 
 AUTO_TRADE=true           # tự vào lệnh khi có tín hiệu
 PAPER_BALANCE=1000        # vốn mô phỏng khi chạy paper
 WATCHLIST=BTC_USDT,ETH_USDT,SOL_USDT
-TIMEFRAME=Min15           # khung tín hiệu (v2 mặc định Min15 — Min5 backtest âm mọi chiến lược)
+TIMEFRAME=Min60           # khung tín hiệu (v3 mặc định Min60 — bộ elite backtest tốt nhất)
 RISK_PCT=1.0              # rủi ro tối đa 1% vốn/lệnh (live nên cân nhắc 0.5%)
 MAX_MARGIN_PCT=40         # trần dùng margin/lệnh
 MAX_CONCURRENT=3          # tối đa 3 lệnh cùng lúc
@@ -89,11 +89,11 @@ MARGIN_MODE=isolated      # cách ly: lỗ chỉ trong từng lệnh
 SL_ATR=1.5                # Stop-Loss = 1.5 × ATR(14)
 TP_ATR=2.4                # Take-Profit = 2.4 × ATR(14) (RR ≈ 1.6)
 
-# --- Đa chiến lược + đồng thuận + regime (v2) ---
-# 8 chiến lược có sẵn: ema,breakout,pullback,macd,supertrend,squeeze,meanrev,stoch
-STRATEGIES=pullback,meanrev,supertrend,ema   # mặc định theo backtest 20/12/2026
-MIN_AGREE=2               # ≥2 chiến lược cùng hướng mới vào lệnh
-SINGLE_STRONG=82          # hoặc 1 chiến lược điểm ≥82 khớp regime mạnh
+# --- 100 chiến lược / 12 họ + đồng thuận theo họ + regime (v3) ---
+# Mặc định: bộ ELITE 12 chiến lược từ backtest v3. STRATEGIES=all để bật cả 100.
+STRATEGIES=vol_contraction_expansion,squeeze_15,ema_12_26,golden_cross,ichimoku_cloud,adx_di_cross,macd_zero,squeeze_25,bos_swing,news_fade,tema_cross,bb_breakout
+MIN_AGREE=2               # ≥2 HỌ khác nhau đồng thuận mới vào lệnh
+SINGLE_STRONG=82          # hoặc 1 họ điểm ≥82 + regime mạnh
 CONFIRM_WINDOW_MIN=15     # phiếu có hiệu lực 15 phút
 ```
 
@@ -138,26 +138,34 @@ CONFIRM_WINDOW_MIN=15     # phiếu có hiệu lực 15 phút
 
 ---
 
-## 🧠 Chiến lược: 8 chiến lược + regime + đồng thuận (v2)
+## 🧠 Chiến lược: 100 chiến lược × 12 họ × regime (v3)
 
 **3 chiến lược chạy song song trên cùng bộ nến:**
 
 Tool xác định **regime** trước bằng ADX(14) + độ dốc EMA50 + ATR: `TREND_UP / TREND_DOWN / RANGE / VOLATILE` (VOLATILE = đứng ngoài).
+Thư viện gồm **100 chiến lược thuộc 12 họ**, mỗi họ nhiều cách đánh khác nhau cho cùng một trạng thái thị trường:
 
-| # | Chiến lược | Cách nhận ra | Regime |
-|---|---|---|---|
-| 1 | `ema` | EMA(9) cắt EMA(21) đúng hướng EMA(50), RSI + volume | TREND |
-| 2 | `breakout` | Đóng vượt Donchian(20) ≥0.15 ATR + vol ≥1.3× trung bình | TREND |
-| 3 | `pullback` | Giá hồi về EMA21 rồi đóng cắt ngược qua EMA9, RSI quay đầu | TREND |
-| 4 | `macd` | MACD histogram đổi dấu cùng phía 0 và xu hướng EMA50 | TREND |
-| 5 | `supertrend` | Supertrend(10,3) lật chiều + volume không yếu | TREND |
-| 6 | `squeeze` | Bollinger nén (bandwidth phân vị thấp) rồi đóng bung ngoài dải + volume | Thoát nén |
-| 7 | `meanrev` | RSI ≤30/≥70 + đóng ngoài Bollinger, chốt về giữa dải | RANGE |
-| 8 | `stoch` | Stochastic cắt lên từ <22 / cắt xuống từ >78 | RANGE |
+| Họ | Số lượng | Cách đánh tiêu biểu |
+|---|---|---|
+| trend | 10 | EMA cross 6 cặp, ribbon, Hull, TEMA, golden cross |
+| momentum | 12 | MACD 3 biến thể, Supertrend 3 biến thể, ADX/DI, Aroon, PSAR, Chandelier |
+| breakout | 13 | Donchian/Turtle 10/20/55, Keltner, squeeze, NR7, inside bar, retest |
+| pullback | 8 | Hồi EMA21/50/VWAP/EMA200, Fibonacci 38.2/50/61.8, cờ |
+| structure | 6 | Ichimoku, BOS, quét thanh khoản, order block, engulfing |
+| meanrev | 17 | RSI/Stochastic/CCI/MFI/Williams, Bollinger, VWAP lệch, pivot, %B |
+| news | 12 | Đánh tin: đi theo/fade/retest nến tin, ATR spike, gap, climax, capitulation |
+| divergence | 3 | Phân kỳ RSI/MACD/OBV |
+| pattern | 5 | Soldiers/crows, hammer, marubozu, tweezer, doji |
+| stat | 6 | Z-score, kênh hồi quy, slope, KAMA thích ứng |
+| session | 4 | Phá biên phiên Á→London, Âu→NY, fade phiên Á, ORB |
+| composite | 4 | Căn chỉnh xu hướng 5 yếu tố, bỏ phiếu chỉ báo, chuyển đổi theo regime |
 
-**Quy tắc vào lệnh:** ≥ `MIN_AGREE` (mặc định 2) chiến lược đồng thuận cùng hướng trong
-`CONFIRM_WINDOW_MIN` (15) phút, **hoặc** 1 chiến lược đạt điểm ≥ `SINGLE_STRONG` (82) và khớp
-regime mạnh. SL/TP tính lại tại thời điểm vào lệnh (SL bảo thủ nhất trong các phiếu), luôn ép RR ≥ 1.3.
+Xem toàn bộ thư viện + mô tả từng chiến lược ở tab **Chiến lược** trên dashboard.
+
+**Quy tắc vào lệnh (đồng thuận theo HỌ):** phiếu gom theo họ — nhiều biến thể tương quan của
+cùng một họ chỉ tính 1 phiếu họ. Vào lệnh khi ≥ `MIN_AGREE` (mặc định 2) **họ khác nhau** đồng
+thuận cùng hướng, **hoặc** 1 họ đạt điểm ≥ `SINGLE_STRONG` (82) với regime mạnh. SL/TP tính lại
+tại thời điểm vào lệnh, luôn ép RR ≥ 1.3.
 
 **Bảo vệ vốn:** sizing mất đúng `RISK_PCT` % nếu chạm SL → không cần đoán đúng,
 chỉ cần tuân thủ. Cộng thêm: trần lỗ ngày tự NGỪNG, cooldown chống “nghiện lệnh”,
@@ -185,9 +193,11 @@ Cấu hình mặc định (Min15, pullback+meanrev+supertrend+ema): 382 lệnh/9
 ## 🖥️ Dashboard (cài đặt + báo cáo)
 
 Chạy `python main.py` là dashboard tự mở tại **http://127.0.0.1:8765** (chỉ trên máy bạn):
+tab **Tổng quan** xem regime live từng cặp + vị thế đang mở (tự làm mới 20s);
+tab **Chiến lược** xem bảng xếp hạng 100 chiến lược theo backtest + thư viện theo họ;
 tab **Cài đặt** điền API MEXC/Telegram + thông số (lưu vào `.env`, có nút kiểm tra API);
 tab **Báo cáo** xem win%/PF/PnL/R/MaxDD, đường vốn, hiệu quả theo chiến lược/cặp/regime,
-lịch sử lệnh và vị thế đang mở. Mọi lệnh đóng tự ghi vào `trades.jsonl`.
+lịch sử lệnh. Mọi lệnh đóng tự ghi vào `trades.jsonl`.
 Chạy riêng dashboard: `python dashboard.py`. Tắt dashboard: `python main.py --no-dashboard`.
 
 ## 🧪 Kiểm tra & xử lý sự cố
@@ -213,7 +223,9 @@ mexc-turbo/
 ├── main.py         # khởi động, vòng quet, --check, --getchat
 ├── config.py       # đọc .env
 ├── mexc_api.py     # client REST MEXC (ký HMAC, làm tròn theo contract)
-├── strategy.py     # chỉ báo EMA/RSI/ATR + sinh tín hiệu
+├── strategy.py     # chỉ báo + regime + scanner đồng thuận theo họ
+├── strategies_lib.py # thư viện 100 chiến lược / 12 họ
+├── backtest_results.json # kết quả backtest (dashboard đọc để xếp hạng)
 ├── risk.py         # sizing, chặn lỗ ngày, cooldown
 ├── executor.py     # vào/đóng lệnh, SL/TP, paper, giám sát
 ├── dashboard.py    # dashboard web local: tab Cài đặt + Báo cáo
@@ -228,3 +240,50 @@ mexc-turbo/
 ```
 
 *Chúc giao dịch kỷ luật và an toàn. 🍀*
+
+
+## 🎯 Đa khung v4: M1/M3/M5 đánh chính + chấm điểm ≥70
+
+- **Khung đánh chính M1/M3/M5**: 100 chiến lược bắn tín hiệu trên 3 khung này (M3 gộp từ M1).
+- **Khung bổ trợ M15/M60/H4**: chỉ tạo *bias* xu hướng lớn (-100..+100), không tự vào lệnh.
+- **Điểm vào lệnh 0–100** = 55% điểm chiến lược (3 họ mạnh nhất) + 15% độ rộng đồng thuận họ
+  + 20% bias khung lớn + 10% sức mạnh regime M5. Chỉ vào lệnh khi **điểm ≥ `SCORE_THRESHOLD` (70)**,
+  bias không chống mạnh, SL đủ xa thắng phí (`MIN_SL_BPS`).
+- SL/TP neo ATR M5 nhân `SL_SCALE`/`TP_SCALE` (mặc định ×2 — backtest cho thấy SL hẹp chết phí).
+- **Phím lệnh**: F1 LONG · F2 SHORT · F3 đóng · F4 đóng tất cả · F5 AUTO · F6 trạng thái ·
+  **F7 xem điểm vào lệnh · F8 tạm dừng/tiếp tục quét**.
+- Backtest đa khung 30 ngày M1 (BTC/ETH/SOL, phí taker): ngưỡng 70 + SL/TP ×2 → PF 1.04
+  (test 1.12); ngưỡng 65 → PF 1.16 (test 1.18). Chạy lại: `python backtest_mtf.py`.
+- Tắt đa khung: `MTF_MODE=false` (quay về đơn khung Min60 + bộ elite).
+
+## 🧠 v5: lớp học từ paper + bảo vệ vận hành
+
+- **Sổ bóng (band slots)**: mọi tín hiệu ≥60 điểm được ghi thành lệnh ảo theo 3 vùng
+  60–64.9 / 65–69.9 / ≥70 (cùng SL/TP×2, cùng phí, khớp open nến sau). Tab Báo cáo hiện
+  PF từng vùng + kết luận chốt ngưỡng theo tiêu chí đặt trước (≥50 lệnh/lớp, PF ≥1.15,
+  MaxDD ≤15%). Lệnh thật vẫn giữ ngưỡng 70 cho tới khi sổ bóng đủ dữ liệu.
+- **Tay ngược xu hướng strict 3/3 (bóng riêng)**: cực đoan z≥2.2 + RSI ≤18/≥82 + chạm
+  Bollinger 2.5σ trên M5, trigger sweep/engulfing M3/phân kỳ RSI, cổng M60. Chỉ ghi
+  `counter_shadow.jsonl`, không vào lệnh thật.
+- **Trọng số họ thích ứng**: tính từ sổ bóng, chỉ hiển thị tham khảo — chưa áp vào điểm thật.
+- **Funding guard**: đọc funding MEXC công khai; `FUNDING_GUARD=block` chặn mở lệnh ngược
+  funding cực đoan (≥0.05%) trong 30 phút trước kỳ funding.
+- **Watchdog**: feed giá cũ >90s cấm mở lệnh mới; mất feed >5 phút hoặc 3 vòng lỗi liên tiếp
+  → tắt AUTO + cảnh báo lặp; `heartbeat.json` cập nhật mỗi vòng; đối chiếu vị thế sàn vs tool.
+  Quy trình sự cố: xem `SU-CO.md`.
+- **Quản trị vốn**: trần notional 4×/lệnh, 8× danh mục; hệ số vol theo ATR% M60 (0.5–1.25);
+  giảm rủi ro ×0.5 khi drawdown >8%, ×0.25 khi >12%; trần rủi ro cùng hướng 2.5%.
+- **Trailing/hòa vốn/chốt 50%**: có sẵn (`TRAIL_MODE=be|atr|partial`) nhưng mặc định TẮT —
+  chỉ bật khi backtest/paper chứng minh thắng SL/TP cố định.
+- **Nhật ký giàu hơn**: mỗi lệnh đóng ghi họ + điểm từng họ + giờ UTC + ATR% + funding;
+  Báo cáo có PF theo họ / vùng điểm / phiên / giờ UTC. Lệnh live đóng qua SL/TP cũng tự ghi nhật ký.
+- Dữ liệu quan trọng (`trades.jsonl`, `shadow.jsonl`, `counter_shadow.jsonl`, `backup/`) giữ vĩnh viễn
+  trên máy; `.gitignore` chặn đẩy các file này + `.env` lên GitHub.
+- **Kiểm chứng v5 (20/12/2026)**: M1 thật 31 ngày — ngưỡng 65 PF 1,20 (train 1,29/test 1,10),
+  ngưỡng 70 PF 1,04; cao nguyên ngưỡng 63–69, vách đá ở 70+ (tâm 65–66). Trailing/BE làm
+  giảm kỳ vọng (−0,02 đến −0,04R/lệnh) nên vẫn tắt; chốt 50% tại 1,5R là biến thể duy nhất
+  không hại nhưng chưa đủ chuẩn bật. Funding thật ≈ −0,0001R/lệnh (không đáng kể ở khung nhỏ).
+  MEXC chỉ giữ ~31 ngày nến M1; bản M5-proxy 180 ngày cho PF 0,82–0,85 (chỉ tháng 12 dương) —
+  cảnh báo lợi thế khung nhỏ có thể là chế độ thị trường, vì vậy paper + sổ bóng là trọng tài
+  cuối cùng, và Min60 elite (PF 1,25/180 ngày) là phương án dự phòng có bằng chứng dài hạn tốt nhất.
+  Rủi ro mặc định hạ xuống 0,5%/lệnh (DD backtest 26,9% ở 1%).

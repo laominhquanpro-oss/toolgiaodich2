@@ -60,6 +60,19 @@ class MexcClient:
         """GET /api/v1/contract/kline/{symbol} -> dict {time,open,close,high,low,vol,...}"""
         return self._public_get(f"/kline/{symbol}", {"interval": interval})
 
+    def get_funding_rate(self, symbol):
+        """Funding hiện tại (công khai, không cần API key).
+
+        Trả dict {funding_rate, next_settle_ms, collect_cycle_h} hoặc None nếu lỗi.
+        funding_rate dương: LONG trả SHORT mỗi chu kỳ (mặc định 8h)."""
+        try:
+            d = self._public_get(f"/funding_rate/{symbol}") or {}
+            return {"funding_rate": float(d.get("fundingRate", 0.0)),
+                    "next_settle_ms": int(d.get("nextSettleTime", 0)),
+                    "collect_cycle_h": float(d.get("collectCycle", 8))}
+        except Exception:
+            return None
+
     def get_contracts(self, force=False):
         now = time.time()
         if not force and self._contracts and now - self._contracts_ts < 3600:

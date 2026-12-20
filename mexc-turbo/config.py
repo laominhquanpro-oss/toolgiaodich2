@@ -80,14 +80,16 @@ class Config:
                 wl.append(_norm_symbol(p))
         self.watchlist = wl or ["BTC_USDT"]
 
-        self.timeframe = _s("TIMEFRAME", "Min15")
+        self.timeframe = _s("TIMEFRAME", "Min60")
         if self.timeframe not in _ALLOWED_TF:
-            self.timeframe = "Min15"
+            self.timeframe = "Min60"
         self.scan_interval = max(5.0, _f("SCAN_INTERVAL", 20.0))
         self.focus_symbol = _norm_symbol(_s("SYMBOL", "BTC_USDT"))
 
         # --- Quản trị rủi ro ---
-        self.risk_pct = min(10.0, max(0.1, _f("RISK_PCT", 1.0)))
+        # Mặc định 0.5%: backtest v5 cho DD 26.9% ở rủi ro 1% — quá sâu;
+        # 0.5% đưa DD kỳ vọng về ~14%, khớp tiêu chí paper MaxDD ≤15%.
+        self.risk_pct = min(10.0, max(0.1, _f("RISK_PCT", 0.5)))
         self.max_margin_pct = min(100.0, max(5.0, _f("MAX_MARGIN_PCT", 40.0)))
         self.max_concurrent = max(1, _i("MAX_CONCURRENT", 3))
         self.daily_max_loss_pct = max(0.5, _f("DAILY_MAX_LOSS_PCT", 5.0))
@@ -98,18 +100,66 @@ class Config:
         self.tp_atr = max(0.3, _f("TP_ATR", 2.4))
         self.min_rr = max(0.1, _f("MIN_RR", 1.3))
 
-        # --- Đa chiến lược + đồng thuận + regime ---
-        valid = ("ema", "breakout", "pullback", "macd", "supertrend",
-                 "squeeze", "meanrev", "stoch")
-        # Mặc định theo backtest 20/12/2026 (Min15): pullback+meanrev+supertrend+ema
-        # cho PF cao nhất và ổn định nhất; các chiến lược còn lại bật qua .env khi muốn thử.
-        raw_s = _s("STRATEGIES", "pullback,meanrev,supertrend,ema").lower()
+        # --- 100 chiến lược + đồng thuận theo họ + regime (v3) ---
+        try:
+            import strategies_lib as _lib
+            valid = set(_lib.REGISTRY) | set(_lib.ALIASES) | {"all"}
+        except Exception:
+            valid = {"all"}
+        # Mặc định: bộ ELITE 12 chiến lược chọn từ backtest v3 (Min60, PF 1.25,
+        # test PF 1.41). Đặt STRATEGIES=all để bật cả 100 chiến lược.
+        _elite = ("vol_contraction_expansion,squeeze_15,ema_12_26,golden_cross,"
+                  "ichimoku_cloud,adx_di_cross,macd_zero,squeeze_25,bos_swing,"
+                  "news_fade,tema_cross,bb_breakout")
+        # Chế độ đa khung (v4) dùng cả 100 chiến lược để chấm điểm; đơn khung dùng elite.
+        _mtf_on = _s("MTF_MODE", "true").lower() in ("1", "true", "yes", "on")
+        raw_s = _s("STRATEGIES", "all" if _mtf_on else _elite).lower()
         strat = [x.strip() for x in raw_s.split(",") if x.strip() in valid]
-        self.strategies = strat or ["ema"]
+        self.strategies = strat or ["all"]
         self.min_agree = max(1, _i("MIN_AGREE", 2))
         self.confirm_window_min = max(1.0, _f("CONFIRM_WINDOW_MIN", 15.0))
         # 1 chiến lược điểm >= ngưỡng này + regime khớp -> vào lệnh không cần chờ đồng thuận
         self.single_strong = min(100.0, max(50.0, _f("SINGLE_STRONG", 82.0)))
+        # --- Đa khung v4: M1/M3/M5 đánh chính, M15/M60/H4 bias, chấm điểm ≥70 ---
+        self.mtf_mode = _s("MTF_MODE", "true").lower() in ("1", "true", "yes", "on")
+        self.score_threshold = _f("SCORE_THRESHOLD", 70.0)
+        self.min_sl_bps = _f("MIN_SL_BPS", 15.0)
+        # SL/TP nhân hệ số này ở chế độ đa khung (backtest v4: ×2 thắng phí khung nhỏ)
+        self.sl_scale = _f("SL_SCALE", 2.0)
+        self.tp_scale = _f("TP_SCALE", 2.0)
+        # Xác nhận khung lớn khi vào lệnh M1/M3/M5: m60 | bias | family | off
+        self.htf_confirm = _s("HTF_CONFIRM", "m60").lower()
+        # Trần tổng rủi ro cùng hướng (BTC/ETH/SOL tương quan cao)
+        self.max_portfolio_risk_pct = _f("MAX_PORTFOLIO_RISK_PCT", 2.5)
+        # --- v5: lớp học từ paper + bảo vệ vận hành ---
+        self.shadow_enabled = _b("SHADOW_ENABLED", True)
+        self.shadow_slot_mode = _s("SHADOW_SLOT_MODE", "band").lower()
+        if self.shadow_slot_mode not in ("band", "direction"):
+            self.shadow_slot_mode = "band"
+        self.counter_shadow_enabled = _b("COUNTER_SHADOW_ENABLED", True)
+        # Funding guard: warn (chỉ cảnh báo) | block (chặn vào lệnh ngược funding cực đoan
+        # trong cửa sổ trước giờ funding) | off
+        self.funding_guard = _s("FUNDING_GUARD", "block").lower()
+        if self.funding_guard not in ("warn", "block", "off"):
+            self.funding_guard = "block"
+        self.funding_extreme = abs(_f("FUNDING_EXTREME", 0.0005))  # 0.05%/8h
+        self.funding_window_min = max(0.0, _f("FUNDING_WINDOW_MIN", 30.0))
+        # Watchdog: mất kết nối API quá ngần này phút khi có lệnh live -> cảnh báo dồn dập
+        self.watchdog_alert_min = max(1.0, _f("WATCHDOG_ALERT_MIN", 5.0))
+        # Trailing/BE: off (mặc định, chờ backtest v5) | be | atr | partial
+        self.trail_mode = _s("TRAIL_MODE", "off").lower()
+        if self.trail_mode not in ("off", "be", "atr", "partial"):
+            self.trail_mode = "off"
+        self.trail_be_r = max(0.3, _f("TRAIL_BE_R", 1.0))
+        self.trail_atr_r = max(0.5, _f("TRAIL_ATR_R", 1.5))
+        self.trail_atr_mult = max(0.5, _f("TRAIL_ATR_MULT", 1.5))
+        # Lọc giờ chết UTC (vd "0,1,2,3"): trống = không lọc. Chỉ bật khi thống kê paper xấu.
+        self.block_hours_utc = {int(x) for x in _s("BLOCK_HOURS_UTC", "").split(",")
+                                if x.strip().isdigit() and 0 <= int(x.strip()) <= 23}
+        # Vol targeting nhẹ (Carver): trần notional + hệ số vol + giảm rủi ro theo drawdown
+        self.max_notional_x = max(1.0, _f("MAX_NOTIONAL_X", 4.0))        # × vốn / lệnh
+        self.max_portfolio_notional_x = max(1.0, _f("MAX_PORTFOLIO_NOTIONAL_X", 8.0))
+        self.vol_factor_enabled = _b("VOL_FACTOR_ENABLED", True)
 
         # --- Nâng cao ---
         self.market_order_type = _i("MARKET_ORDER_TYPE", 5)
@@ -125,6 +175,8 @@ class Config:
             "closeall": _s("HK_CLOSEALL", "F4").upper(),
             "auto": _s("HK_AUTO", "F5").upper(),
             "status": _s("HK_STATUS", "F6").upper(),
+            "score": _s("HK_SCORE", "F7").upper(),
+            "pause": _s("HK_PAUSE", "F8").upper(),
         }
 
     @property
@@ -157,6 +209,11 @@ class Config:
             f"trong {self.confirm_window_min:.0f} phút mới vào lệnh",
             f"Phím tắt         : LONG {self.hotkeys['long']} | SHORT {self.hotkeys['short']} | "
             f"CLOSE {self.hotkeys['close']} | CLOSE-ALL {self.hotkeys['closeall']} | "
-            f"AUTO {self.hotkeys['auto']} | STATUS {self.hotkeys['status']}",
+            f"AUTO {self.hotkeys['auto']} | STATUS {self.hotkeys['status']} | "
+            f"ĐIỂM {self.hotkeys['score']} | TẠM DỪNG {self.hotkeys['pause']}",
+            f"Đa khung         : {'M1/M3/M5 đánh chính + M15/M60/H4 bias, vào lệnh khi điểm ≥' + str(self.score_threshold) if self.mtf_mode else 'tắt (đơn khung ' + self.timeframe + ')'}",
+            f"Sổ bóng          : {'BẬT (slot ' + self.shadow_slot_mode + ')' if self.shadow_enabled else 'TẮT'}"
+            f" | ngược xu hướng bóng: {'BẬT' if self.counter_shadow_enabled else 'TẮT'}"
+            f" | funding guard: {self.funding_guard} | trailing: {self.trail_mode}",
         ]
         return "\n".join(lines)
