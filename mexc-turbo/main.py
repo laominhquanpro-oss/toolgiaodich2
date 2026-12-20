@@ -1,0 +1,298 @@
+# -*- coding: utf-8 -*-
+"""
+MEXC TURBO — tool giao dịch futures MEXC
+  • Tự quét tín hiệu (EMA9/21 + RSI + ATR) và tự vào lệnh
+  • Phím tắt Windows vào/đóng lệnh trong ~0.2s
+  • Điều khiển & nhận thông báo qua Telegram
+  • Quản trị rủi ro: % rủi ro/lệnh, trần lỗ ngày, cooldown, tối đa N lệnh
+
+Chạy:  python main.py          (bình thường)
+       python main.py --check  (kiểm tra cấu hình + kết nối, không lệnh thật)
+       python main.py --getchat (lấy Telegram Chat ID)
+"""
+import argparse
+import sys
+import threading
+import time
+
+from config import Config
+from mexc_api import MexcClient, ApiError
+import strategy as st
+from risk import RiskManager
+from executor import Executor, fmt
+from tg import Telegram, get_chat_id_once
+import hotkeys as HK
+
+
+# ---------------------------------------------------------------- helpers
+def fmt_signal(s):
+    risk_pct = abs(s.entry - s.sl) / s.entry * 100
+    reward_pct = abs(s.tp - s.entry) / s.entry * 100
+    rr = reward_pct / risk_pct if risk_pct > 0 else 0
+    return (
+        f"{'🟢 LONG' if s.direction == 'long' else '🔴 SHORT'} {s.symbol} ({s.timeframe})"
+        f"{'' if not s.by else ' | ⚖️ đồng thuận ' + s.by}\n"
+        f"- giá ≈ {fmt(s.entry)} | ATR {fmt(s.atr)} | RSI {s.rsi:.0f}\n"
+        f"- SL {fmt(s.sl)} (-{risk_pct:.2f}%) | TP {fmt(s.tp)} (+{reward_pct:.2f}%) | RR {rr:.1f}"
+    )
+
+
+_EXPECTED = ("cooldown", "đã đủ", "đã có lệnh", "ĐÃ DỪNG", "không có vị thế")
+
+
+def _expected_skip(txt):
+    return any(k in txt for k in _EXPECTED)
+
+
+def scanner_loop(cfg, scanner, executor, risk, notify):
+    """Vòng quét chính: tìm tín hiệu -> vào lệnh (AUTO) -> giám sát SL/TP + chặn lỗ ngày."""
+    while True:
+        t0 = time.time()
+        try:
+            events = scanner.scan(cfg.watchlist)
+
+            prices = {}
+            for sym in cfg.watchlist:
+                k = scanner.cache.get(sym, cfg.timeframe)
+                if k:
+                    prices[sym] = float(k["close"][-1])
+
+            for ev in events:
+                if ev[0] == "vote":
+                    _, vsym, vdir, vname, agree, need = ev
+                    print(f"[phiếu] {vsym} {vdir.upper()} ← '{vname}' ({agree}/{need})")
+                    continue
+                s = ev[1]
+                first = not risk.signal_recent(s.symbol)
+                if first:
+                    risk.mark_signal(s.symbol)
+                if executor.auto_on:
+                    ok, txt = executor.open(
+                        direction=s.direction, symbol=s.symbol, sig=s, source="auto"
+                    )
+                    if ok:
+                        notify("🤖 " + txt)
+                    elif first and not _expected_skip(txt):
+                        notify("⛔ " + txt)
+                elif first:
+                    notify(
+                        "📡 ĐỒNG THUẬN (AUTO đang tắt — bấm phím hoặc /long):\n"
+                        + fmt_signal(s)
+                    )
+
+            executor.monitor(prices)
+        except Exception as e:  # noqa: BLE001
+            print(f"[quét] {type(e).__name__}: {e}")
+
+        dt = time.time() - t0
+        time.sleep(max(1.0, cfg.scan_interval - dt))
+
+
+# ---------------------------------------------------------------- --check
+def run_check(cfg, client, scanner, risk, executor, tg):
+    fails = []
+
+    def item(name, ok, note=""):
+        mark = "✅" if ok else "❌"
+        print(f"{mark} {name}" + (f" — {note}" if note else ""))
+        if not ok:
+            fails.append(name)
+
+    print("=" * 62)
+    print("KIỂM TRA MEXC TURBO (--check) — không đặt lệnh thật nào")
+    print("=" * 62)
+    print(cfg.summary())
+    print("-" * 62)
+
+    # 1) API công khai
+    price = None
+    try:
+        k = client.get_klines(cfg.focus_symbol, cfg.timeframe, limit=150)
+        price = float(k["close"][-1])
+        item("Dữ liệu thị trường MEXC (công khai)", True,
+             f"{cfg.focus_symbol} ≈ {fmt(price)}")
+    except Exception as e:  # noqa: BLE001
+        item("Dữ liệu thị trường MEXC (công khai)", False, str(e))
+
+    # 2) thông tin contract
+    try:
+        c = client.contract(cfg.focus_symbol)
+        note = (f"priceUnit {c.get('priceUnit')} | volScale {c.get('volScale')} | "
+                f"minVol {c.get('minVol')} | contractSize {c.get('contractSize')} | "
+                f"maxLev {c.get('maxLeverage')}x")
+        item("Thông tin contract", bool(c.get("apiAllowed", True)), note)
+        if not c.get("apiAllowed", True):
+            print("   ⚠️ Cặp này không cho giao dịch qua API — hãy chọn cặp khác.")
+    except Exception as e:  # noqa: BLE001
+        item("Thông tin contract", False, str(e))
+
+    # 3) chiến lược (đa chiến lược + đồng thuận)
+    try:
+        rows = scanner.report(cfg.focus_symbol)
+        if rows is None:
+            item("Chiến lược tính toán", False, "không lấy được nến")
+        else:
+            need = min(cfg.min_agree, len(cfg.strategies))
+            by_dir = {"long": [], "short": []}
+            for name, d, diag in rows:
+                print(f"     • {name:<9} {'✅ ' + d.upper() if d else '—      '} {diag}")
+                if d:
+                    by_dir[d].append(name)
+            best = max(len(v) for v in by_dir.values())
+            if best >= need:
+                dirs = [k for k, v in by_dir.items() if len(v) >= need]
+                item("Chiến lược (đa chiến lược)", True,
+                     f"🟢 TÍN HIỆU ĐỒNG THUẬN {need}/{need}: {', '.join(by_dir[dirs[0]])}"
+                     f" → {dirs[0].upper()} (sẽ vào lệnh nếu AUTO bật)")
+            else:
+                item("Chiến lược (đa chiến lược)", True,
+                     f"chưa đủ đồng thuận (đang {best}/{need} — cần ≥{need} chiến lược cùng hướng)")
+    except Exception as e:  # noqa: BLE001
+        item("Chiến lược (đa chiến lược)", False, str(e))
+
+    # 4) API key + ký lệnh
+    if cfg.has_api:
+        try:
+            b = client.balance_usdt()
+            item("Ký API (đọc số dư)", True,
+                 f"equity {fmt(b['equity'], 2)} USDT")
+        except Exception as e:  # noqa: BLE001
+            item("Ký API (đọc số dư)", False, str(e))
+            print("   Gợi ý: đồng hồ máy lệch >10s? key hết hạn 90 ngày? sai quyền Futures?")
+        try:
+            pm = client.get_position_mode()
+            item("Chế độ vị thế", pm in (1, 2),
+                 {1: "hedge (chữ V)", 2: "oneway (1 chiều)"}.get(pm, f"mã {pm}"))
+        except Exception as e:  # noqa: BLE001
+            item("Chế độ vị thế", False, str(e))
+    else:
+        item("API key MEXC", cfg.trade_mode == "paper",
+             "chưa có (chỉ chạy được TRADE_MODE=paper)"
+             if cfg.trade_mode == "paper" else "live bắt buộc phải có key!")
+
+    # 5) Telegram
+    if tg.enabled and cfg.tg_chat_id:
+        sent = tg.send("🔧 MEXC TURBO — kiểm tra kết nối Telegram OK ✅")
+        item("Gửi tin Telegram", sent, "hãy kiểm tra hộp thoại bot")
+    else:
+        print("⏭️ Bỏ qua Telegram (chưa cấu hình TG_BOT_TOKEN / TG_CHAT_ID)")
+
+    # 6) vòng lệnh paper (mô phỏng, không thật)
+    try:
+        saved = executor.mode
+        executor.mode = "paper"
+        risk.paper_balance = cfg.paper_balance
+        risk.halted = False
+        risk.trade_cd.clear()
+        ok1, t1 = executor.open("long", symbol=cfg.focus_symbol, source="check")
+        ok2, t2 = (executor.close(symbol=cfg.focus_symbol) if ok1 else (False, ""))
+        executor.mode = saved
+        item("Vòng lệnh mô phỏng (paper round-trip)", bool(ok1 and ok2),
+             (t1.splitlines()[0] + " → " + (t2 if isinstance(t2, str) else ""))[:120])
+        if ok1:
+            print("   " + (t1.replace("\n", "\n   ")))
+            if ok2:
+                print("   " + str(t2).replace("\n", "\n   "))
+    except Exception as e:  # noqa: BLE001
+        item("Vòng lệnh mô phỏng (paper round-trip)", False, str(e))
+
+    print("-" * 62)
+    if fails:
+        print(f"KẾT QUẢ: {len(fails)} mục lỗi -> {', '.join(fails)}")
+        sys.exit(1)
+    print("KẾT QUẢ: tất cả ✅ — sẵn sàng chạy  python main.py")
+
+
+# ---------------------------------------------------------------- --getchat
+def run_getchat(cfg):
+    if not cfg.tg_token:
+        print("❌ Thiếu TG_BOT_TOKEN trong .env")
+        return
+    print("👉 Mở Telegram -> nhắn bất cứ tin nào cho bot của bạn (vd: /hello) ...")
+    cid = get_chat_id_once(cfg.tg_token, wait=120)
+    if cid:
+        print(f"✅ TG_CHAT_ID={cid}")
+        print("   -> bỏ dòng này vào file .env rồi chạy lại tool.")
+    else:
+        print("❌ Không nhận được tin nhắn. Kiểm tra token / thử lại.")
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description="MEXC TURBO - futures trading tool")
+    ap.add_argument("--check", action="store_true", help="kiểm tra cấu hình & kết nối")
+    ap.add_argument("--getchat", action="store_true", help="lấy Telegram chat id")
+    args = ap.parse_args()
+
+    cfg = Config()
+
+    if args.getchat:
+        run_getchat(cfg)
+        return
+
+    client = MexcClient(cfg.api_key, cfg.api_secret)
+    scanner = st.Scanner(cfg, client)
+    risk = RiskManager(cfg, client)
+    tg = Telegram(cfg)
+
+    def notify(text):
+        print(f"[{time.strftime('%H:%M:%S')}] {text}")
+        if tg.enabled and cfg.tg_chat_id:
+            tg.send(text)
+
+    executor = Executor(cfg, client, risk, scanner, notify)
+    tg.bind(executor)
+
+    if args.check:
+        run_check(cfg, client, scanner, risk, executor, tg)
+        return
+
+    if cfg.trade_mode == "live" and not cfg.has_api:
+        print("❌ TRADE_MODE=live nhưng chưa có MEXC_API_KEY/MEXC_API_SECRET trong .env")
+        print("   -> hoặc tạo key (https://www.mexc.com/user/openapi, cần KYC),")
+        print("   -> hoặc đặt TRADE_MODE=paper để luyện tập.")
+        sys.exit(1)
+
+    # xác định chế độ vị thế (hedge/oneway) để đóng lệnh & plan order đúng
+    if cfg.has_api:
+        if cfg.position_mode in ("oneway", "hedge"):
+            executor.position_mode = 2 if cfg.position_mode == "oneway" else 1
+        else:
+            try:
+                executor.position_mode = client.get_position_mode()
+            except Exception as e:  # noqa: BLE001
+                print(f"⚠️ Không đọc được position mode ({e}) — dùng mặc định tài khoản.")
+        try:
+            risk.begin_day(client.balance_usdt()["equity"])
+        except Exception as e:  # noqa: BLE001
+            print(f"⚠️ Không lấy được số dư đầu ngày: {e}")
+    elif cfg.trade_mode == "paper":
+        risk.begin_day(cfg.paper_balance)
+
+    # các thread nền
+    threading.Thread(
+        target=scanner_loop, args=(cfg, scanner, executor, risk, notify), daemon=True
+    ).start()
+
+    if tg.enabled and cfg.tg_chat_id:
+        threading.Thread(target=tg.poll_loop, daemon=True).start()
+    elif tg.enabled and not cfg.tg_chat_id:
+        print("⚠️ Có TG_BOT_TOKEN nhưng thiếu TG_CHAT_ID — chạy:  python main.py --getchat")
+
+    hk_ok, hk_msg = HK.register(cfg, executor, notify)
+    print(("✅ " if hk_ok else "⚠️ ") + hk_msg)
+
+    notify(
+        "🚀 MEXC TURBO đã chạy\n" + cfg.summary()
+        + ("\nNhắn /help cho bot Telegram để xem lệnh." if tg.enabled else "")
+    )
+
+    # main thread: giữ hotkey sống (Ctrl+C để thoát)
+    HK.wait_foreground()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nĐã thoát.")
