@@ -1,6 +1,11 @@
-# Không bao giờ đẩy khóa bí mật và file tạm lên GitHub
+# Dữ liệu chạy thật trên máy người dùng — không bao giờ đẩy lên GitHub
 .env
+trades.jsonl
+shadow.jsonl
+shadow_open.json
+counter_shadow.jsonl
+counter_shadow_open.json
+heartbeat.json
+backup/
 __pycache__/
 *.pyc
-*.log
-trades.jsonl

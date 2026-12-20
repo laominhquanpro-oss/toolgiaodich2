@@ -1,0 +1,6557 @@
+{
+ "generated": "2026-12-20 12:51",
+ "symbols": [
+  "BTC_USDT",
+  "ETH_USDT",
+  "SOL_USDT"
+ ],
+ "runs": [
+  {
+   "tf": "Min15",
+   "days": 90,
+   "strategies": [
+    {
+     "name": "bull_flag",
+     "family": "pullback",
+     "desc": "Cờ tăng/giảm: xung mạnh + tích lũy hẹp + phá biên tích lũy",
+     "train": {
+      "n": 10,
+      "win": 50.0,
+      "pf": 2.15,
+      "netR": 6.4,
+      "avgR": 0.639,
+      "dd": 3.3,
+      "ret": 6.4
+     },
+     "test": {
+      "n": 9,
+      "win": 44.4,
+      "pf": 1.79,
+      "netR": 4.3,
+      "avgR": 0.476,
+      "dd": 3.2,
+      "ret": 4.2
+     },
+     "full": {
+      "n": 19,
+      "win": 47.4,
+      "pf": 1.97,
+      "netR": 10.7,
+      "avgR": 0.561,
+      "dd": 3.3,
+      "ret": 10.9
+     }
+    },
+    {
+     "name": "tema_cross",
+     "family": "trend",
+     "desc": "TEMA(21) cắt EMA50",
+     "train": {
+      "n": 110,
+      "win": 41.8,
+      "pf": 1.08,
+      "netR": 5.5,
+      "avgR": 0.05,
+      "dd": 12.7,
+      "ret": 4.6
+     },
+     "test": {
+      "n": 50,
+      "win": 36.0,
+      "pf": 0.94,
+      "netR": -2.2,
+      "avgR": -0.044,
+      "dd": 7.8,
+      "ret": -2.7
+     },
+     "full": {
+      "n": 160,
+      "win": 40.0,
+      "pf": 1.03,
+      "netR": 3.3,
+      "avgR": 0.021,
+      "dd": 12.7,
+      "ret": 1.8
+     }
+    },
+    {
+     "name": "ema_12_26",
+     "family": "trend",
+     "desc": "EMA12 cắt EMA26 theo xu hướng",
+     "train": {
+      "n": 82,
+      "win": 41.5,
+      "pf": 1.05,
+      "netR": 2.4,
+      "avgR": 0.029,
+      "dd": 12.5,
+      "ret": 1.7
+     },
+     "test": {
+      "n": 38,
+      "win": 42.1,
+      "pf": 1.11,
+      "netR": 2.6,
+      "avgR": 0.07,
+      "dd": 10.9,
+      "ret": 2.3
+     },
+     "full": {
+      "n": 120,
+      "win": 41.7,
+      "pf": 1.07,
+      "netR": 5.1,
+      "avgR": 0.042,
+      "dd": 12.5,
+      "ret": 4.0
+     }
+    },
+    {
+     "name": "vol_climax_break",
+     "family": "breakout",
+     "desc": "Volume bùng nổ ≥2.5× + đóng phá biên 20 nến",
+     "train": {
+      "n": 184,
+      "win": 38.0,
+      "pf": 1.02,
+      "netR": 2.8,
+      "avgR": 0.015,
+      "dd": 21.0,
+      "ret": 0.9
+     },
+     "test": {
+      "n": 74,
+      "win": 32.4,
+      "pf": 0.86,
+      "netR": -7.4,
+      "avgR": -0.1,
+      "dd": 13.0,
+      "ret": -7.8
+     },
+     "full": {
+      "n": 258,
+      "win": 36.4,
+      "pf": 0.97,
+      "netR": -4.6,
+      "avgR": -0.018,
+      "dd": 21.0,
+      "ret": -7.0
+     }
+    },
+    {
+     "name": "news_drift",
+     "family": "news",
+     "desc": "Trôi sau tin: 3 nến đóng cùng hướng sau nến tin",
+     "train": {
+      "n": 185,
+      "win": 41.6,
+      "pf": 0.99,
+      "netR": -1.2,
+      "avgR": -0.007,
+      "dd": 14.7,
+      "ret": -2.8
+     },
+     "test": {
+      "n": 72,
+      "win": 37.5,
+      "pf": 0.88,
+      "netR": -5.9,
+      "avgR": -0.082,
+      "dd": 13.7,
+      "ret": -6.3
+     },
+     "full": {
+      "n": 257,
+      "win": 40.5,
+      "pf": 0.96,
+      "netR": -7.1,
+      "avgR": -0.028,
+      "dd": 14.7,
+      "ret": -9.0
+     }
+    },
+    {
+     "name": "aroon_cross",
+     "family": "momentum",
+     "desc": "Aroon Up/Down cắt nhau",
+     "train": {
+      "n": 115,
+      "win": 40.0,
+      "pf": 0.98,
+      "netR": -1.7,
+      "avgR": -0.015,
+      "dd": 17.0,
+      "ret": -2.7
+     },
+     "test": {
+      "n": 58,
+      "win": 41.4,
+      "pf": 1.08,
+      "netR": 2.9,
+      "avgR": 0.049,
+      "dd": 10.0,
+      "ret": 2.3
+     },
+     "full": {
+      "n": 173,
+      "win": 40.5,
+      "pf": 1.01,
+      "netR": 1.1,
+      "avgR": 0.006,
+      "dd": 24.0,
+      "ret": -0.4
+     }
+    },
+    {
+     "name": "news_retest",
+     "family": "news",
+     "desc": "Phá biên nến tin trong 5 nến sau (retest breakout)",
+     "train": {
+      "n": 288,
+      "win": 39.6,
+      "pf": 0.98,
+      "netR": -4.1,
+      "avgR": -0.014,
+      "dd": 17.3,
+      "ret": -6.6
+     },
+     "test": {
+      "n": 117,
+      "win": 37.6,
+      "pf": 0.96,
+      "netR": -3.1,
+      "avgR": -0.026,
+      "dd": 19.7,
+      "ret": -4.1
+     },
+     "full": {
+      "n": 405,
+      "win": 39.0,
+      "pf": 0.97,
+      "netR": -7.1,
+      "avgR": -0.018,
+      "dd": 26.1,
+      "ret": -10.4
+     }
+    },
+    {
+     "name": "climax_exhaustion",
+     "family": "news",
+     "desc": "Kiệt sức climax: 3 nến cùng hướng biên độ tăng dần rồi nến ngược",
+     "train": {
+      "n": 310,
+      "win": 43.5,
+      "pf": 0.97,
+      "netR": -7.2,
+      "avgR": -0.023,
+      "dd": 39.7,
+      "ret": -9.5
+     },
+     "test": {
+      "n": 152,
+      "win": 34.9,
+      "pf": 0.76,
+      "netR": -26.1,
+      "avgR": -0.172,
+      "dd": 29.7,
+      "ret": -23.9
+     },
+     "full": {
+      "n": 462,
+      "win": 40.7,
+      "pf": 0.89,
+      "netR": -33.3,
+      "avgR": -0.072,
+      "dd": 39.7,
+      "ret": -31.1
+     }
+    },
+    {
+     "name": "ichimoku_cloud",
+     "family": "structure",
+     "desc": "Giá phá mây Ichimoku (Kumo breakout)",
+     "train": {
+      "n": 143,
+      "win": 35.7,
+      "pf": 0.95,
+      "netR": -5.4,
+      "avgR": -0.038,
+      "dd": 15.3,
+      "ret": -6.7
+     },
+     "test": {
+      "n": 72,
+      "win": 43.1,
+      "pf": 1.36,
+      "netR": 15.8,
+      "avgR": 0.219,
+      "dd": 5.3,
+      "ret": 16.1
+     },
+     "full": {
+      "n": 215,
+      "win": 38.1,
+      "pf": 1.07,
+      "netR": 10.4,
+      "avgR": 0.048,
+      "dd": 15.3,
+      "ret": 8.4
+     }
+    },
+    {
+     "name": "ema_9_21",
+     "family": "trend",
+     "desc": "EMA9 cắt EMA21 theo xu hướng",
+     "train": {
+      "n": 51,
+      "win": 39.2,
+      "pf": 0.91,
+      "netR": -3.0,
+      "avgR": -0.059,
+      "dd": 16.0,
+      "ret": -3.4
+     },
+     "test": {
+      "n": 39,
+      "win": 25.6,
+      "pf": 0.53,
+      "netR": -14.8,
+      "avgR": -0.38,
+      "dd": 15.1,
+      "ret": -14.0
+     },
+     "full": {
+      "n": 90,
+      "win": 33.3,
+      "pf": 0.73,
+      "netR": -17.8,
+      "avgR": -0.198,
+      "dd": 23.4,
+      "ret": -17.0
+     }
+    },
+    {
+     "name": "hull_cross",
+     "family": "trend",
+     "desc": "Hull MA(16) cắt EMA21",
+     "train": {
+      "n": 129,
+      "win": 38.0,
+      "pf": 0.91,
+      "netR": -8.4,
+      "avgR": -0.065,
+      "dd": 25.1,
+      "ret": -9.2
+     },
+     "test": {
+      "n": 67,
+      "win": 34.3,
+      "pf": 0.85,
+      "netR": -7.0,
+      "avgR": -0.105,
+      "dd": 12.5,
+      "ret": -7.3
+     },
+     "full": {
+      "n": 196,
+      "win": 36.7,
+      "pf": 0.89,
+      "netR": -15.4,
+      "avgR": -0.079,
+      "dd": 31.6,
+      "ret": -15.9
+     }
+    },
+    {
+     "name": "ny_breakout",
+     "family": "session",
+     "desc": "Phá biên phiên Âu khi mở cửa New York (13–16 UTC)",
+     "train": {
+      "n": 184,
+      "win": 38.6,
+      "pf": 0.91,
+      "netR": -11.5,
+      "avgR": -0.063,
+      "dd": 18.1,
+      "ret": -12.4
+     },
+     "test": {
+      "n": 78,
+      "win": 33.3,
+      "pf": 0.79,
+      "netR": -11.9,
+      "avgR": -0.153,
+      "dd": 14.4,
+      "ret": -11.9
+     },
+     "full": {
+      "n": 262,
+      "win": 37.0,
+      "pf": 0.87,
+      "netR": -23.5,
+      "avgR": -0.09,
+      "dd": 29.4,
+      "ret": -22.8
+     }
+    },
+    {
+     "name": "macd_12_26",
+     "family": "momentum",
+     "desc": "MACD(12,26,9) histogram lật dấu cùng phía 0",
+     "train": {
+      "n": 176,
+      "win": 36.4,
+      "pf": 0.9,
+      "netR": -12.6,
+      "avgR": -0.072,
+      "dd": 16.1,
+      "ret": -13.4
+     },
+     "test": {
+      "n": 98,
+      "win": 31.6,
+      "pf": 0.81,
+      "netR": -13.5,
+      "avgR": -0.138,
+      "dd": 15.6,
+      "ret": -13.5
+     },
+     "full": {
+      "n": 274,
+      "win": 34.7,
+      "pf": 0.87,
+      "netR": -26.1,
+      "avgR": -0.095,
+      "dd": 27.4,
+      "ret": -25.1
+     }
+    },
+    {
+     "name": "inside_bar",
+     "family": "breakout",
+     "desc": "Inside bar rồi phá biên nến mẹ theo xu hướng",
+     "train": {
+      "n": 197,
+      "win": 36.5,
+      "pf": 0.9,
+      "netR": -13.9,
+      "avgR": -0.07,
+      "dd": 23.4,
+      "ret": -14.7
+     },
+     "test": {
+      "n": 99,
+      "win": 36.4,
+      "pf": 1.0,
+      "netR": -0.1,
+      "avgR": -0.001,
+      "dd": 14.8,
+      "ret": -1.1
+     },
+     "full": {
+      "n": 296,
+      "win": 36.5,
+      "pf": 0.93,
+      "netR": -14.0,
+      "avgR": -0.047,
+      "dd": 33.2,
+      "ret": -15.7
+     }
+    },
+    {
+     "name": "macd_zero",
+     "family": "momentum",
+     "desc": "MACD line cắt đường 0 theo xu hướng",
+     "train": {
+      "n": 82,
+      "win": 36.6,
+      "pf": 0.89,
+      "netR": -6.2,
+      "avgR": -0.075,
+      "dd": 13.9,
+      "ret": -6.7
+     },
+     "test": {
+      "n": 38,
+      "win": 42.1,
+      "pf": 1.18,
+      "netR": 4.3,
+      "avgR": 0.113,
+      "dd": 10.8,
+      "ret": 4.0
+     },
+     "full": {
+      "n": 120,
+      "win": 38.3,
+      "pf": 0.98,
+      "netR": -1.8,
+      "avgR": -0.015,
+      "dd": 13.9,
+      "ret": -2.9
+     }
+    },
+    {
+     "name": "supertrend_10_3",
+     "family": "momentum",
+     "desc": "Supertrend(10,3) lật chiều",
+     "train": {
+      "n": 32,
+      "win": 34.4,
+      "pf": 0.89,
+      "netR": -2.5,
+      "avgR": -0.078,
+      "dd": 6.3,
+      "ret": -2.8
+     },
+     "test": {
+      "n": 17,
+      "win": 41.2,
+      "pf": 1.23,
+      "netR": 2.5,
+      "avgR": 0.147,
+      "dd": 3.5,
+      "ret": 2.3
+     },
+     "full": {
+      "n": 49,
+      "win": 36.7,
+      "pf": 1.0,
+      "netR": -0.0,
+      "avgR": -0.0,
+      "dd": 6.4,
+      "ret": -0.5
+     }
+    },
+    {
+     "name": "adaptive_ema",
+     "family": "stat",
+     "desc": "EMA thích ứng (Kaufman-lite): giá cắt đường thích ứng theo xu hướng",
+     "train": {
+      "n": 298,
+      "win": 37.2,
+      "pf": 0.89,
+      "netR": -23.8,
+      "avgR": -0.08,
+      "dd": 33.7,
+      "ret": -23.3
+     },
+     "test": {
+      "n": 138,
+      "win": 47.8,
+      "pf": 1.45,
+      "netR": 35.4,
+      "avgR": 0.256,
+      "dd": 4.8,
+      "ret": 40.4
+     },
+     "full": {
+      "n": 436,
+      "win": 40.6,
+      "pf": 1.04,
+      "netR": 11.6,
+      "avgR": 0.027,
+      "dd": 33.7,
+      "ret": 7.7
+     }
+    },
+    {
+     "name": "obv_divergence",
+     "family": "divergence",
+     "desc": "Phân kỳ OBV với giá",
+     "train": {
+      "n": 513,
+      "win": 39.2,
+      "pf": 0.88,
+      "netR": -46.1,
+      "avgR": -0.09,
+      "dd": 45.3,
+      "ret": -39.9
+     },
+     "test": {
+      "n": 244,
+      "win": 31.6,
+      "pf": 0.72,
+      "netR": -51.4,
+      "avgR": -0.211,
+      "dd": 42.2,
+      "ret": -41.5
+     },
+     "full": {
+      "n": 757,
+      "win": 36.7,
+      "pf": 0.82,
+      "netR": -97.5,
+      "avgR": -0.129,
+      "dd": 66.4,
+      "ret": -64.8
+     }
+    },
+    {
+     "name": "ema_5_13",
+     "family": "trend",
+     "desc": "EMA5 cắt EMA13 theo xu hướng",
+     "train": {
+      "n": 153,
+      "win": 39.2,
+      "pf": 0.87,
+      "netR": -13.4,
+      "avgR": -0.088,
+      "dd": 25.9,
+      "ret": -13.7
+     },
+     "test": {
+      "n": 75,
+      "win": 42.7,
+      "pf": 1.14,
+      "netR": 6.6,
+      "avgR": 0.088,
+      "dd": 8.8,
+      "ret": 6.1
+     },
+     "full": {
+      "n": 228,
+      "win": 40.4,
+      "pf": 0.96,
+      "netR": -6.8,
+      "avgR": -0.03,
+      "dd": 25.9,
+      "ret": -8.4
+     }
+    },
+    {
+     "name": "bb_breakout",
+     "family": "breakout",
+     "desc": "Đóng ngoài Bollinger(20,2) theo xu hướng + volume",
+     "train": {
+      "n": 362,
+      "win": 35.4,
+      "pf": 0.87,
+      "netR": -34.3,
+      "avgR": -0.095,
+      "dd": 33.3,
+      "ret": -31.6
+     },
+     "test": {
+      "n": 170,
+      "win": 37.1,
+      "pf": 1.04,
+      "netR": 5.0,
+      "avgR": 0.029,
+      "dd": 13.0,
+      "ret": 3.2
+     },
+     "full": {
+      "n": 532,
+      "win": 35.9,
+      "pf": 0.92,
+      "netR": -29.4,
+      "avgR": -0.055,
+      "dd": 34.7,
+      "ret": -29.4
+     }
+    },
+    {
+     "name": "fib_618",
+     "family": "pullback",
+     "desc": "Bật tại Fibonacci 61.8% (vùng vàng)",
+     "train": {
+      "n": 314,
+      "win": 31.2,
+      "pf": 0.87,
+      "netR": -32.7,
+      "avgR": -0.104,
+      "dd": 35.2,
+      "ret": -30.6
+     },
+     "test": {
+      "n": 158,
+      "win": 36.1,
+      "pf": 1.22,
+      "netR": 24.1,
+      "avgR": 0.153,
+      "dd": 15.8,
+      "ret": 24.5
+     },
+     "full": {
+      "n": 472,
+      "win": 32.8,
+      "pf": 0.98,
+      "netR": -8.6,
+      "avgR": -0.018,
+      "dd": 40.1,
+      "ret": -13.7
+     }
+    },
+    {
+     "name": "bos_swing",
+     "family": "structure",
+     "desc": "Phá cấu trúc (BOS): đóng vượt đỉnh/đáy swing gần nhất",
+     "train": {
+      "n": 367,
+      "win": 33.5,
+      "pf": 0.87,
+      "netR": -35.5,
+      "avgR": -0.097,
+      "dd": 38.7,
+      "ret": -32.6
+     },
+     "test": {
+      "n": 181,
+      "win": 35.9,
+      "pf": 1.04,
+      "netR": 4.9,
+      "avgR": 0.027,
+      "dd": 18.4,
+      "ret": 2.9
+     },
+     "full": {
+      "n": 548,
+      "win": 34.3,
+      "pf": 0.92,
+      "netR": -30.5,
+      "avgR": -0.056,
+      "dd": 38.7,
+      "ret": -30.6
+     }
+    },
+    {
+     "name": "order_block",
+     "family": "structure",
+     "desc": "Bật tại order block (nến ngược cuối trước xung)",
+     "train": {
+      "n": 203,
+      "win": 32.0,
+      "pf": 0.86,
+      "netR": -22.8,
+      "avgR": -0.112,
+      "dd": 33.0,
+      "ret": -22.3
+     },
+     "test": {
+      "n": 92,
+      "win": 31.5,
+      "pf": 0.94,
+      "netR": -4.0,
+      "avgR": -0.044,
+      "dd": 11.3,
+      "ret": -5.0
+     },
+     "full": {
+      "n": 295,
+      "win": 31.9,
+      "pf": 0.88,
+      "netR": -26.8,
+      "avgR": -0.091,
+      "dd": 37.1,
+      "ret": -26.2
+     }
+    },
+    {
+     "name": "cci_rev",
+     "family": "meanrev",
+     "desc": "CCI vượt ±150 rồi quay về trong ±100",
+     "train": {
+      "n": 89,
+      "win": 41.6,
+      "pf": 0.86,
+      "netR": -8.4,
+      "avgR": -0.094,
+      "dd": 11.7,
+      "ret": -8.7
+     },
+     "test": {
+      "n": 17,
+      "win": 35.3,
+      "pf": 0.75,
+      "netR": -3.0,
+      "avgR": -0.178,
+      "dd": 6.4,
+      "ret": -3.1
+     },
+     "full": {
+      "n": 106,
+      "win": 40.6,
+      "pf": 0.85,
+      "netR": -11.4,
+      "avgR": -0.108,
+      "dd": 11.7,
+      "ret": -11.6
+     }
+    },
+    {
+     "name": "donchian_55",
+     "family": "breakout",
+     "desc": "Phá Donchian 55 (Turtle dài)",
+     "train": {
+      "n": 238,
+      "win": 34.0,
+      "pf": 0.85,
+      "netR": -26.4,
+      "avgR": -0.111,
+      "dd": 27.0,
+      "ret": -25.0
+     },
+     "test": {
+      "n": 116,
+      "win": 35.3,
+      "pf": 0.96,
+      "netR": -2.9,
+      "avgR": -0.025,
+      "dd": 10.6,
+      "ret": -4.0
+     },
+     "full": {
+      "n": 354,
+      "win": 34.5,
+      "pf": 0.89,
+      "netR": -29.3,
+      "avgR": -0.083,
+      "dd": 30.3,
+      "ret": -28.0
+     }
+    },
+    {
+     "name": "pivot_bounce",
+     "family": "meanrev",
+     "desc": "Bật tại pivot S1/R1 của ngày UTC trước",
+     "train": {
+      "n": 51,
+      "win": 41.2,
+      "pf": 0.85,
+      "netR": -5.2,
+      "avgR": -0.102,
+      "dd": 8.1,
+      "ret": -5.5
+     },
+     "test": {
+      "n": 23,
+      "win": 52.2,
+      "pf": 1.46,
+      "netR": 5.8,
+      "avgR": 0.25,
+      "dd": 3.8,
+      "ret": 5.7
+     },
+     "full": {
+      "n": 74,
+      "win": 44.6,
+      "pf": 1.01,
+      "netR": 0.5,
+      "avgR": 0.007,
+      "dd": 8.1,
+      "ret": -0.1
+     }
+    },
+    {
+     "name": "macd_8_17",
+     "family": "momentum",
+     "desc": "MACD nhanh (8,17,9) histogram lật dấu",
+     "train": {
+      "n": 220,
+      "win": 37.3,
+      "pf": 0.84,
+      "netR": -26.2,
+      "avgR": -0.119,
+      "dd": 27.1,
+      "ret": -24.6
+     },
+     "test": {
+      "n": 121,
+      "win": 43.8,
+      "pf": 1.26,
+      "netR": 19.2,
+      "avgR": 0.159,
+      "dd": 7.9,
+      "ret": 19.7
+     },
+     "full": {
+      "n": 341,
+      "win": 39.6,
+      "pf": 0.97,
+      "netR": -7.0,
+      "avgR": -0.02,
+      "dd": 29.0,
+      "ret": -9.8
+     }
+    },
+    {
+     "name": "roc_momentum",
+     "family": "momentum",
+     "desc": "ROC(10) vượt ngưỡng động lượng theo xu hướng",
+     "train": {
+      "n": 540,
+      "win": 37.0,
+      "pf": 0.84,
+      "netR": -60.2,
+      "avgR": -0.112,
+      "dd": 48.0,
+      "ret": -47.7
+     },
+     "test": {
+      "n": 321,
+      "win": 42.7,
+      "pf": 1.12,
+      "netR": 23.8,
+      "avgR": 0.074,
+      "dd": 18.2,
+      "ret": 23.3
+     },
+     "full": {
+      "n": 861,
+      "win": 39.1,
+      "pf": 0.94,
+      "netR": -36.4,
+      "avgR": -0.042,
+      "dd": 48.3,
+      "ret": -35.5
+     }
+    },
+    {
+     "name": "stoch_15",
+     "family": "meanrev",
+     "desc": "Stochastic cực trị <15/>85",
+     "train": {
+      "n": 152,
+      "win": 41.4,
+      "pf": 0.83,
+      "netR": -18.5,
+      "avgR": -0.122,
+      "dd": 30.2,
+      "ret": -17.9
+     },
+     "test": {
+      "n": 60,
+      "win": 25.0,
+      "pf": 0.46,
+      "netR": -27.2,
+      "avgR": -0.454,
+      "dd": 24.2,
+      "ret": -24.2
+     },
+     "full": {
+      "n": 212,
+      "win": 36.8,
+      "pf": 0.71,
+      "netR": -45.7,
+      "avgR": -0.216,
+      "dd": 39.4,
+      "ret": -37.8
+     }
+    },
+    {
+     "name": "tweezer",
+     "family": "pattern",
+     "desc": "Tweezer top/bottom: hai đỉnh/đáy bằng nhau đảo chiều",
+     "train": {
+      "n": 982,
+      "win": 38.0,
+      "pf": 0.83,
+      "netR": -123.7,
+      "avgR": -0.126,
+      "dd": 76.5,
+      "ret": -73.5
+     },
+     "test": {
+      "n": 440,
+      "win": 35.9,
+      "pf": 0.87,
+      "netR": -41.9,
+      "avgR": -0.095,
+      "dd": 41.1,
+      "ret": -36.8
+     },
+     "full": {
+      "n": 1422,
+      "win": 37.3,
+      "pf": 0.84,
+      "netR": -165.6,
+      "avgR": -0.116,
+      "dd": 83.3,
+      "ret": -83.3
+     }
+    },
+    {
+     "name": "linreg_slope_trend",
+     "family": "stat",
+     "desc": "Độ dốc hồi quy 20 nến mạnh + giá phá đỉnh ngắn",
+     "train": {
+      "n": 297,
+      "win": 35.4,
+      "pf": 0.83,
+      "netR": -36.1,
+      "avgR": -0.122,
+      "dd": 38.9,
+      "ret": -32.2
+     },
+     "test": {
+      "n": 151,
+      "win": 49.7,
+      "pf": 1.57,
+      "netR": 47.1,
+      "avgR": 0.312,
+      "dd": 8.3,
+      "ret": 57.6
+     },
+     "full": {
+      "n": 448,
+      "win": 40.2,
+      "pf": 1.04,
+      "netR": 10.9,
+      "avgR": 0.024,
+      "dd": 38.9,
+      "ret": 6.8
+     }
+    },
+    {
+     "name": "range_expansion_ratio",
+     "family": "stat",
+     "desc": "Biên độ nến ≥1.8× TB biên độ 20 + phá biên ngắn",
+     "train": {
+      "n": 274,
+      "win": 37.6,
+      "pf": 0.83,
+      "netR": -33.6,
+      "avgR": -0.123,
+      "dd": 33.7,
+      "ret": -30.2
+     },
+     "test": {
+      "n": 134,
+      "win": 39.6,
+      "pf": 0.99,
+      "netR": -0.6,
+      "avgR": -0.004,
+      "dd": 14.1,
+      "ret": -1.8
+     },
+     "full": {
+      "n": 408,
+      "win": 38.2,
+      "pf": 0.88,
+      "netR": -34.2,
+      "avgR": -0.084,
+      "dd": 37.2,
+      "ret": -31.5
+     }
+    },
+    {
+     "name": "pullback_ema21",
+     "family": "pullback",
+     "desc": "Hồi về EMA21 rồi bật lại theo xu hướng",
+     "train": {
+      "n": 334,
+      "win": 29.3,
+      "pf": 0.82,
+      "netR": -48.3,
+      "avgR": -0.145,
+      "dd": 51.6,
+      "ret": -40.8
+     },
+     "test": {
+      "n": 163,
+      "win": 40.5,
+      "pf": 1.47,
+      "netR": 50.7,
+      "avgR": 0.311,
+      "dd": 10.7,
+      "ret": 62.1
+     },
+     "full": {
+      "n": 497,
+      "win": 33.0,
+      "pf": 1.01,
+      "netR": 2.4,
+      "avgR": 0.005,
+      "dd": 53.2,
+      "ret": -4.1
+     }
+    },
+    {
+     "name": "donchian_10",
+     "family": "breakout",
+     "desc": "Phá Donchian 10 (Turtle ngắn)",
+     "train": {
+      "n": 322,
+      "win": 32.9,
+      "pf": 0.81,
+      "netR": -47.2,
+      "avgR": -0.146,
+      "dd": 41.5,
+      "ret": -39.5
+     },
+     "test": {
+      "n": 144,
+      "win": 36.8,
+      "pf": 1.04,
+      "netR": 4.3,
+      "avgR": 0.03,
+      "dd": 10.4,
+      "ret": 2.8
+     },
+     "full": {
+      "n": 466,
+      "win": 34.1,
+      "pf": 0.87,
+      "netR": -42.9,
+      "avgR": -0.092,
+      "dd": 44.1,
+      "ret": -37.8
+     }
+    },
+    {
+     "name": "pullback_vwap",
+     "family": "pullback",
+     "desc": "Hồi về VWAP(48) rồi bật lại theo xu hướng",
+     "train": {
+      "n": 357,
+      "win": 30.8,
+      "pf": 0.81,
+      "netR": -54.6,
+      "avgR": -0.153,
+      "dd": 49.8,
+      "ret": -44.4
+     },
+     "test": {
+      "n": 155,
+      "win": 34.2,
+      "pf": 1.04,
+      "netR": 5.0,
+      "avgR": 0.032,
+      "dd": 13.0,
+      "ret": 3.1
+     },
+     "full": {
+      "n": 512,
+      "win": 31.8,
+      "pf": 0.88,
+      "netR": -49.6,
+      "avgR": -0.097,
+      "dd": 49.8,
+      "ret": -42.7
+     }
+    },
+    {
+     "name": "fib_500",
+     "family": "pullback",
+     "desc": "Bật tại Fibonacci 50%",
+     "train": {
+      "n": 375,
+      "win": 28.8,
+      "pf": 0.81,
+      "netR": -59.0,
+      "avgR": -0.157,
+      "dd": 48.6,
+      "ret": -47.1
+     },
+     "test": {
+      "n": 192,
+      "win": 35.9,
+      "pf": 1.2,
+      "netR": 26.8,
+      "avgR": 0.14,
+      "dd": 22.2,
+      "ret": 27.4
+     },
+     "full": {
+      "n": 567,
+      "win": 31.2,
+      "pf": 0.93,
+      "netR": -32.1,
+      "avgR": -0.057,
+      "dd": 54.4,
+      "ret": -32.6
+     }
+    },
+    {
+     "name": "ichimoku_tk",
+     "family": "structure",
+     "desc": "Tenkan cắt Kijun phía trên/dưới mây",
+     "train": {
+      "n": 155,
+      "win": 34.2,
+      "pf": 0.81,
+      "netR": -21.3,
+      "avgR": -0.138,
+      "dd": 30.4,
+      "ret": -20.4
+     },
+     "test": {
+      "n": 70,
+      "win": 38.6,
+      "pf": 1.08,
+      "netR": 3.6,
+      "avgR": 0.051,
+      "dd": 13.1,
+      "ret": 2.9
+     },
+     "full": {
+      "n": 225,
+      "win": 35.6,
+      "pf": 0.89,
+      "netR": -17.7,
+      "avgR": -0.079,
+      "dd": 38.4,
+      "ret": -18.1
+     }
+    },
+    {
+     "name": "stoch_22",
+     "family": "meanrev",
+     "desc": "Stochastic cắt lên từ <22 / xuống từ >78",
+     "train": {
+      "n": 291,
+      "win": 40.5,
+      "pf": 0.81,
+      "netR": -40.3,
+      "avgR": -0.138,
+      "dd": 36.2,
+      "ret": -34.8
+     },
+     "test": {
+      "n": 125,
+      "win": 26.4,
+      "pf": 0.49,
+      "netR": -52.6,
+      "avgR": -0.42,
+      "dd": 42.3,
+      "ret": -41.4
+     },
+     "full": {
+      "n": 416,
+      "win": 36.3,
+      "pf": 0.7,
+      "netR": -92.8,
+      "avgR": -0.223,
+      "dd": 62.3,
+      "ret": -61.8
+     }
+    },
+    {
+     "name": "news_fade",
+     "family": "news",
+     "desc": "Fade nến tin bị từ chối: râu dài + đóng ngược quá nửa biên độ",
+     "train": {
+      "n": 106,
+      "win": 39.6,
+      "pf": 0.81,
+      "netR": -14.1,
+      "avgR": -0.133,
+      "dd": 24.5,
+      "ret": -13.9
+     },
+     "test": {
+      "n": 37,
+      "win": 32.4,
+      "pf": 0.66,
+      "netR": -9.1,
+      "avgR": -0.246,
+      "dd": 12.5,
+      "ret": -9.0
+     },
+     "full": {
+      "n": 143,
+      "win": 37.8,
+      "pf": 0.77,
+      "netR": -23.2,
+      "avgR": -0.162,
+      "dd": 24.5,
+      "ret": -21.6
+     }
+    },
+    {
+     "name": "indicator_vote",
+     "family": "composite",
+     "desc": "Bỏ phiếu 5 chỉ báo (EMA/MACD/RSI/Stoch/ADX): ≥4 cùng phía",
+     "train": {
+      "n": 717,
+      "win": 35.0,
+      "pf": 0.81,
+      "netR": -100.9,
+      "avgR": -0.141,
+      "dd": 67.0,
+      "ret": -65.9
+     },
+     "test": {
+      "n": 369,
+      "win": 41.2,
+      "pf": 1.15,
+      "netR": 34.7,
+      "avgR": 0.094,
+      "dd": 16.7,
+      "ret": 36.4
+     },
+     "full": {
+      "n": 1086,
+      "win": 37.1,
+      "pf": 0.91,
+      "netR": -66.2,
+      "avgR": -0.061,
+      "dd": 68.0,
+      "ret": -53.4
+     }
+    },
+    {
+     "name": "regime_switcher",
+     "family": "composite",
+     "desc": "Chuyển đổi theo regime: trend→pullback EMA21, range→RSI cực trị",
+     "train": {
+      "n": 340,
+      "win": 28.8,
+      "pf": 0.8,
+      "netR": -55.5,
+      "avgR": -0.163,
+      "dd": 54.2,
+      "ret": -44.9
+     },
+     "test": {
+      "n": 173,
+      "win": 42.2,
+      "pf": 1.59,
+      "netR": 65.4,
+      "avgR": 0.378,
+      "dd": 9.7,
+      "ret": 87.2
+     },
+     "full": {
+      "n": 513,
+      "win": 33.3,
+      "pf": 1.03,
+      "netR": 9.9,
+      "avgR": 0.019,
+      "dd": 56.2,
+      "ret": 3.1
+     }
+    },
+    {
+     "name": "ema_8_21",
+     "family": "trend",
+     "desc": "EMA8 cắt EMA21 theo xu hướng",
+     "train": {
+      "n": 53,
+      "win": 35.8,
+      "pf": 0.79,
+      "netR": -7.9,
+      "avgR": -0.149,
+      "dd": 14.6,
+      "ret": -8.0
+     },
+     "test": {
+      "n": 36,
+      "win": 30.6,
+      "pf": 0.68,
+      "netR": -8.7,
+      "avgR": -0.242,
+      "dd": 10.1,
+      "ret": -8.6
+     },
+     "full": {
+      "n": 89,
+      "win": 33.7,
+      "pf": 0.74,
+      "netR": -16.6,
+      "avgR": -0.187,
+      "dd": 20.7,
+      "ret": -15.9
+     }
+    },
+    {
+     "name": "ema_ribbon",
+     "family": "trend",
+     "desc": "Dải EMA 5>13>21>50 xếp hàng + giá hồi chạm EMA13 rồi bật",
+     "train": {
+      "n": 480,
+      "win": 31.7,
+      "pf": 0.79,
+      "netR": -79.5,
+      "avgR": -0.166,
+      "dd": 58.2,
+      "ret": -57.0
+     },
+     "test": {
+      "n": 232,
+      "win": 38.4,
+      "pf": 1.14,
+      "netR": 22.6,
+      "avgR": 0.097,
+      "dd": 14.4,
+      "ret": 22.0
+     },
+     "full": {
+      "n": 712,
+      "win": 33.8,
+      "pf": 0.89,
+      "netR": -56.9,
+      "avgR": -0.08,
+      "dd": 58.2,
+      "ret": -47.6
+     }
+    },
+    {
+     "name": "keltner_breakout",
+     "family": "breakout",
+     "desc": "Đóng ngoài kênh Keltner (EMA20 ± 2ATR)",
+     "train": {
+      "n": 383,
+      "win": 33.2,
+      "pf": 0.79,
+      "netR": -60.1,
+      "avgR": -0.157,
+      "dd": 47.2,
+      "ret": -47.2
+     },
+     "test": {
+      "n": 180,
+      "win": 40.0,
+      "pf": 1.19,
+      "netR": 21.6,
+      "avgR": 0.12,
+      "dd": 11.6,
+      "ret": 21.8
+     },
+     "full": {
+      "n": 563,
+      "win": 35.3,
+      "pf": 0.91,
+      "netR": -38.5,
+      "avgR": -0.068,
+      "dd": 47.8,
+      "ret": -35.8
+     }
+    },
+    {
+     "name": "fib_382",
+     "family": "pullback",
+     "desc": "Bật tại Fibonacci 38.2% của sóng 20 nến",
+     "train": {
+      "n": 477,
+      "win": 28.5,
+      "pf": 0.79,
+      "netR": -84.5,
+      "avgR": -0.177,
+      "dd": 61.2,
+      "ret": -59.5
+     },
+     "test": {
+      "n": 232,
+      "win": 33.2,
+      "pf": 1.1,
+      "netR": 16.5,
+      "avgR": 0.071,
+      "dd": 16.6,
+      "ret": 14.2
+     },
+     "full": {
+      "n": 709,
+      "win": 30.0,
+      "pf": 0.88,
+      "netR": -68.1,
+      "avgR": -0.096,
+      "dd": 63.2,
+      "ret": -53.7
+     }
+    },
+    {
+     "name": "donchian_width_exp",
+     "family": "stat",
+     "desc": "Độ rộng Donchian mở rộng + phá biên (volatility breakout)",
+     "train": {
+      "n": 175,
+      "win": 33.7,
+      "pf": 0.79,
+      "netR": -26.8,
+      "avgR": -0.153,
+      "dd": 25.7,
+      "ret": -24.7
+     },
+     "test": {
+      "n": 72,
+      "win": 38.9,
+      "pf": 1.07,
+      "netR": 3.4,
+      "avgR": 0.048,
+      "dd": 11.4,
+      "ret": 2.8
+     },
+     "full": {
+      "n": 247,
+      "win": 35.2,
+      "pf": 0.87,
+      "netR": -23.4,
+      "avgR": -0.095,
+      "dd": 28.5,
+      "ret": -22.7
+     }
+    },
+    {
+     "name": "ema200_pullback",
+     "family": "pullback",
+     "desc": "Xu hướng lớn EMA200 + hồi về EMA21 bật lại",
+     "train": {
+      "n": 540,
+      "win": 30.4,
+      "pf": 0.79,
+      "netR": -89.9,
+      "avgR": -0.167,
+      "dd": 63.4,
+      "ret": -61.7
+     },
+     "test": {
+      "n": 260,
+      "win": 38.5,
+      "pf": 1.26,
+      "netR": 45.9,
+      "avgR": 0.176,
+      "dd": 10.6,
+      "ret": 52.9
+     },
+     "full": {
+      "n": 800,
+      "win": 33.0,
+      "pf": 0.93,
+      "netR": -44.1,
+      "avgR": -0.055,
+      "dd": 64.1,
+      "ret": -41.5
+     }
+    },
+    {
+     "name": "regime_strength_break",
+     "family": "composite",
+     "desc": "Regime trend mạnh (strength≥70) + phá biên 10 nến",
+     "train": {
+      "n": 232,
+      "win": 32.3,
+      "pf": 0.79,
+      "netR": -37.6,
+      "avgR": -0.162,
+      "dd": 36.5,
+      "ret": -32.9
+     },
+     "test": {
+      "n": 112,
+      "win": 42.0,
+      "pf": 1.27,
+      "netR": 19.0,
+      "avgR": 0.169,
+      "dd": 7.8,
+      "ret": 19.4
+     },
+     "full": {
+      "n": 344,
+      "win": 35.5,
+      "pf": 0.92,
+      "netR": -18.7,
+      "avgR": -0.054,
+      "dd": 39.4,
+      "ret": -19.9
+     }
+    },
+    {
+     "name": "rsi_rev_30",
+     "family": "meanrev",
+     "desc": "RSI≤30/≥70 + ngoài Bollinger khi đi ngang",
+     "train": {
+      "n": 39,
+      "win": 30.8,
+      "pf": 0.78,
+      "netR": -7.0,
+      "avgR": -0.18,
+      "dd": 9.0,
+      "ret": -7.2
+     },
+     "test": {
+      "n": 30,
+      "win": 40.0,
+      "pf": 1.48,
+      "netR": 9.5,
+      "avgR": 0.315,
+      "dd": 8.2,
+      "ret": 9.4
+     },
+     "full": {
+      "n": 69,
+      "win": 34.8,
+      "pf": 1.05,
+      "netR": 2.4,
+      "avgR": 0.035,
+      "dd": 14.8,
+      "ret": 1.5
+     }
+    },
+    {
+     "name": "ema_20_50",
+     "family": "trend",
+     "desc": "EMA20 cắt EMA50 theo xu hướng",
+     "train": {
+      "n": 123,
+      "win": 36.6,
+      "pf": 0.77,
+      "netR": -20.3,
+      "avgR": -0.165,
+      "dd": 21.7,
+      "ret": -19.2
+     },
+     "test": {
+      "n": 61,
+      "win": 39.3,
+      "pf": 1.0,
+      "netR": 0.0,
+      "avgR": 0.0,
+      "dd": 11.0,
+      "ret": -0.5
+     },
+     "full": {
+      "n": 184,
+      "win": 37.5,
+      "pf": 0.84,
+      "netR": -20.3,
+      "avgR": -0.11,
+      "dd": 22.8,
+      "ret": -19.6
+     }
+    },
+    {
+     "name": "donchian_20",
+     "family": "breakout",
+     "desc": "Phá Donchian 20 (Turtle chuẩn)",
+     "train": {
+      "n": 292,
+      "win": 31.8,
+      "pf": 0.77,
+      "netR": -51.3,
+      "avgR": -0.176,
+      "dd": 43.8,
+      "ret": -41.8
+     },
+     "test": {
+      "n": 130,
+      "win": 37.7,
+      "pf": 1.09,
+      "netR": 7.6,
+      "avgR": 0.059,
+      "dd": 10.2,
+      "ret": 6.4
+     },
+     "full": {
+      "n": 422,
+      "win": 33.6,
+      "pf": 0.86,
+      "netR": -43.7,
+      "avgR": -0.104,
+      "dd": 43.9,
+      "ret": -38.1
+     }
+    },
+    {
+     "name": "liquidity_sweep",
+     "family": "structure",
+     "desc": "Quét thanh khoản: râu vượt swing rồi đóng ngược lại",
+     "train": {
+      "n": 802,
+      "win": 34.2,
+      "pf": 0.77,
+      "netR": -144.1,
+      "avgR": -0.18,
+      "dd": 79.6,
+      "ret": -78.2
+     },
+     "test": {
+      "n": 392,
+      "win": 36.2,
+      "pf": 0.96,
+      "netR": -11.1,
+      "avgR": -0.028,
+      "dd": 34.4,
+      "ret": -14.1
+     },
+     "full": {
+      "n": 1194,
+      "win": 34.8,
+      "pf": 0.83,
+      "netR": -155.3,
+      "avgR": -0.13,
+      "dd": 82.1,
+      "ret": -81.3
+     }
+    },
+    {
+     "name": "engulfing_trend",
+     "family": "structure",
+     "desc": "Nến nhấn chìm (engulfing) theo xu hướng",
+     "train": {
+      "n": 589,
+      "win": 32.8,
+      "pf": 0.77,
+      "netR": -106.2,
+      "avgR": -0.18,
+      "dd": 68.9,
+      "ret": -67.4
+     },
+     "test": {
+      "n": 277,
+      "win": 38.3,
+      "pf": 1.07,
+      "netR": 12.8,
+      "avgR": 0.046,
+      "dd": 19.9,
+      "ret": 10.4
+     },
+     "full": {
+      "n": 866,
+      "win": 34.5,
+      "pf": 0.86,
+      "netR": -93.4,
+      "avgR": -0.108,
+      "dd": 72.5,
+      "ret": -64.0
+     }
+    },
+    {
+     "name": "doji_break",
+     "family": "pattern",
+     "desc": "Doji sau xung rồi phá biên doji theo xu hướng",
+     "train": {
+      "n": 219,
+      "win": 33.3,
+      "pf": 0.77,
+      "netR": -38.8,
+      "avgR": -0.177,
+      "dd": 34.5,
+      "ret": -33.7
+     },
+     "test": {
+      "n": 106,
+      "win": 39.6,
+      "pf": 1.1,
+      "netR": 7.1,
+      "avgR": 0.067,
+      "dd": 14.8,
+      "ret": 6.1
+     },
+     "full": {
+      "n": 325,
+      "win": 35.4,
+      "pf": 0.87,
+      "netR": -31.7,
+      "avgR": -0.098,
+      "dd": 43.3,
+      "ret": -29.6
+     }
+    },
+    {
+     "name": "orb_1h",
+     "family": "session",
+     "desc": "Opening Range Breakout: phá biên giờ đầu ngày UTC",
+     "train": {
+      "n": 331,
+      "win": 34.7,
+      "pf": 0.77,
+      "netR": -56.9,
+      "avgR": -0.172,
+      "dd": 48.7,
+      "ret": -45.1
+     },
+     "test": {
+      "n": 132,
+      "win": 50.8,
+      "pf": 1.62,
+      "netR": 44.0,
+      "avgR": 0.334,
+      "dd": 7.4,
+      "ret": 53.2
+     },
+     "full": {
+      "n": 463,
+      "win": 39.3,
+      "pf": 0.96,
+      "netR": -12.8,
+      "avgR": -0.028,
+      "dd": 48.7,
+      "ret": -15.9
+     }
+    },
+    {
+     "name": "rsi_trend",
+     "family": "momentum",
+     "desc": "RSI giữ vùng xu hướng (50-70 tăng / 30-50 giảm) + giá phá đỉnh ngắn",
+     "train": {
+      "n": 392,
+      "win": 34.2,
+      "pf": 0.76,
+      "netR": -72.6,
+      "avgR": -0.185,
+      "dd": 53.6,
+      "ret": -53.4
+     },
+     "test": {
+      "n": 192,
+      "win": 43.8,
+      "pf": 1.25,
+      "netR": 29.4,
+      "avgR": 0.153,
+      "dd": 15.7,
+      "ret": 31.6
+     },
+     "full": {
+      "n": 584,
+      "win": 37.3,
+      "pf": 0.9,
+      "netR": -43.3,
+      "avgR": -0.074,
+      "dd": 53.9,
+      "ret": -38.6
+     }
+    },
+    {
+     "name": "psar_flip",
+     "family": "momentum",
+     "desc": "Parabolic SAR lật chiều",
+     "train": {
+      "n": 140,
+      "win": 33.6,
+      "pf": 0.75,
+      "netR": -26.4,
+      "avgR": -0.189,
+      "dd": 25.7,
+      "ret": -24.2
+     },
+     "test": {
+      "n": 75,
+      "win": 38.7,
+      "pf": 1.03,
+      "netR": 1.6,
+      "avgR": 0.022,
+      "dd": 7.7,
+      "ret": 0.9
+     },
+     "full": {
+      "n": 215,
+      "win": 35.3,
+      "pf": 0.84,
+      "netR": -24.8,
+      "avgR": -0.115,
+      "dd": 28.4,
+      "ret": -23.5
+     }
+    },
+    {
+     "name": "vwap_dev_2",
+     "family": "meanrev",
+     "desc": "Giá lệch VWAP ≥2 ATR quay về",
+     "train": {
+      "n": 124,
+      "win": 37.1,
+      "pf": 0.75,
+      "netR": -23.8,
+      "avgR": -0.192,
+      "dd": 25.4,
+      "ret": -22.1
+     },
+     "test": {
+      "n": 41,
+      "win": 36.6,
+      "pf": 0.89,
+      "netR": -3.0,
+      "avgR": -0.074,
+      "dd": 9.9,
+      "ret": -3.3
+     },
+     "full": {
+      "n": 165,
+      "win": 37.0,
+      "pf": 0.78,
+      "netR": -26.8,
+      "avgR": -0.163,
+      "dd": 31.8,
+      "ret": -24.7
+     }
+    },
+    {
+     "name": "rsi_divergence",
+     "family": "divergence",
+     "desc": "Phân kỳ RSI(14) với giá",
+     "train": {
+      "n": 383,
+      "win": 35.0,
+      "pf": 0.75,
+      "netR": -73.4,
+      "avgR": -0.192,
+      "dd": 55.8,
+      "ret": -53.7
+     },
+     "test": {
+      "n": 185,
+      "win": 31.9,
+      "pf": 0.74,
+      "netR": -36.2,
+      "avgR": -0.196,
+      "dd": 36.1,
+      "ret": -31.5
+     },
+     "full": {
+      "n": 568,
+      "win": 34.0,
+      "pf": 0.75,
+      "netR": -109.6,
+      "avgR": -0.193,
+      "dd": 69.8,
+      "ret": -68.3
+     }
+    },
+    {
+     "name": "vol_breakout_close",
+     "family": "breakout",
+     "desc": "Đóng vượt đóng trước ≥0.5 ATR + volume ≥1.5×",
+     "train": {
+      "n": 399,
+      "win": 36.1,
+      "pf": 0.75,
+      "netR": -73.9,
+      "avgR": -0.185,
+      "dd": 55.3,
+      "ret": -53.8
+     },
+     "test": {
+      "n": 189,
+      "win": 41.8,
+      "pf": 1.06,
+      "netR": 7.3,
+      "avgR": 0.039,
+      "dd": 12.9,
+      "ret": 5.8
+     },
+     "full": {
+      "n": 588,
+      "win": 37.9,
+      "pf": 0.84,
+      "netR": -66.6,
+      "avgR": -0.113,
+      "dd": 58.3,
+      "ret": -51.2
+     }
+    },
+    {
+     "name": "trend_alignment",
+     "family": "composite",
+     "desc": "Điểm căn chỉnh xu hướng: EMA50/200 + MACD + RSI + ADX cùng phía",
+     "train": {
+      "n": 335,
+      "win": 31.3,
+      "pf": 0.75,
+      "netR": -64.1,
+      "avgR": -0.191,
+      "dd": 53.2,
+      "ret": -49.0
+     },
+     "test": {
+      "n": 138,
+      "win": 45.7,
+      "pf": 1.5,
+      "netR": 39.7,
+      "avgR": 0.288,
+      "dd": 8.6,
+      "ret": 46.5
+     },
+     "full": {
+      "n": 473,
+      "win": 35.5,
+      "pf": 0.93,
+      "netR": -24.3,
+      "avgR": -0.051,
+      "dd": 53.2,
+      "ret": -25.2
+     }
+    },
+    {
+     "name": "atr_expansion",
+     "family": "breakout",
+     "desc": "ATR mở rộng >1.5× trung bình + đóng phá biên 10 nến",
+     "train": {
+      "n": 48,
+      "win": 31.2,
+      "pf": 0.74,
+      "netR": -9.3,
+      "avgR": -0.194,
+      "dd": 10.9,
+      "ret": -9.3
+     },
+     "test": {
+      "n": 19,
+      "win": 47.4,
+      "pf": 1.57,
+      "netR": 5.9,
+      "avgR": 0.312,
+      "dd": 3.7,
+      "ret": 5.9
+     },
+     "full": {
+      "n": 67,
+      "win": 35.8,
+      "pf": 0.93,
+      "netR": -3.4,
+      "avgR": -0.05,
+      "dd": 10.9,
+      "ret": -3.9
+     }
+    },
+    {
+     "name": "rsi2_rev",
+     "family": "meanrev",
+     "desc": "RSI(2) cực trị <10/>90 hồi quy nhanh",
+     "train": {
+      "n": 365,
+      "win": 36.7,
+      "pf": 0.74,
+      "netR": -75.2,
+      "avgR": -0.206,
+      "dd": 57.1,
+      "ret": -54.5
+     },
+     "test": {
+      "n": 155,
+      "win": 31.0,
+      "pf": 0.74,
+      "netR": -31.9,
+      "avgR": -0.206,
+      "dd": 33.2,
+      "ret": -28.4
+     },
+     "full": {
+      "n": 520,
+      "win": 35.0,
+      "pf": 0.74,
+      "netR": -107.1,
+      "avgR": -0.206,
+      "dd": 69.3,
+      "ret": -67.5
+     }
+    },
+    {
+     "name": "hammer_star",
+     "family": "pattern",
+     "desc": "Hammer/shooting star tại cực trị Bollinger",
+     "train": {
+      "n": 504,
+      "win": 35.1,
+      "pf": 0.74,
+      "netR": -99.6,
+      "avgR": -0.198,
+      "dd": 68.4,
+      "ret": -64.8
+     },
+     "test": {
+      "n": 263,
+      "win": 36.1,
+      "pf": 0.86,
+      "netR": -25.4,
+      "avgR": -0.096,
+      "dd": 29.7,
+      "ret": -24.2
+     },
+     "full": {
+      "n": 767,
+      "win": 35.5,
+      "pf": 0.78,
+      "netR": -125.0,
+      "avgR": -0.163,
+      "dd": 74.3,
+      "ret": -73.3
+     }
+    },
+    {
+     "name": "macd_divergence",
+     "family": "divergence",
+     "desc": "Phân kỳ MACD histogram với giá",
+     "train": {
+      "n": 590,
+      "win": 34.4,
+      "pf": 0.73,
+      "netR": -123.0,
+      "avgR": -0.208,
+      "dd": 72.5,
+      "ret": -72.3
+     },
+     "test": {
+      "n": 272,
+      "win": 32.7,
+      "pf": 0.77,
+      "netR": -46.8,
+      "avgR": -0.172,
+      "dd": 40.5,
+      "ret": -38.9
+     },
+     "full": {
+      "n": 862,
+      "win": 33.9,
+      "pf": 0.74,
+      "netR": -169.8,
+      "avgR": -0.197,
+      "dd": 83.6,
+      "ret": -83.1
+     }
+    },
+    {
+     "name": "range_break_retest",
+     "family": "breakout",
+     "desc": "Phá biên 20 nến rồi retest giữ được biên",
+     "train": {
+      "n": 395,
+      "win": 28.4,
+      "pf": 0.72,
+      "netR": -91.3,
+      "avgR": -0.231,
+      "dd": 62.1,
+      "ret": -61.6
+     },
+     "test": {
+      "n": 162,
+      "win": 37.7,
+      "pf": 1.22,
+      "netR": 24.9,
+      "avgR": 0.153,
+      "dd": 12.7,
+      "ret": 25.5
+     },
+     "full": {
+      "n": 557,
+      "win": 31.1,
+      "pf": 0.85,
+      "netR": -66.5,
+      "avgR": -0.119,
+      "dd": 62.1,
+      "ret": -51.8
+     }
+    },
+    {
+     "name": "ema_50_200",
+     "family": "trend",
+     "desc": "EMA50 cắt EMA200 theo xu hướng",
+     "train": {
+      "n": 58,
+      "win": 36.2,
+      "pf": 0.71,
+      "netR": -12.5,
+      "avgR": -0.215,
+      "dd": 16.2,
+      "ret": -12.2
+     },
+     "test": {
+      "n": 33,
+      "win": 54.5,
+      "pf": 1.8,
+      "netR": 12.9,
+      "avgR": 0.392,
+      "dd": 4.2,
+      "ret": 13.4
+     },
+     "full": {
+      "n": 91,
+      "win": 42.9,
+      "pf": 1.01,
+      "netR": 0.4,
+      "avgR": 0.005,
+      "dd": 16.2,
+      "ret": -0.4
+     }
+    },
+    {
+     "name": "golden_cross",
+     "family": "trend",
+     "desc": "SMA50 cắt SMA200 (golden/death cross)",
+     "train": {
+      "n": 70,
+      "win": 31.4,
+      "pf": 0.71,
+      "netR": -15.2,
+      "avgR": -0.217,
+      "dd": 16.3,
+      "ret": -14.6
+     },
+     "test": {
+      "n": 34,
+      "win": 47.1,
+      "pf": 1.47,
+      "netR": 8.9,
+      "avgR": 0.262,
+      "dd": 4.2,
+      "ret": 8.9
+     },
+     "full": {
+      "n": 104,
+      "win": 36.5,
+      "pf": 0.91,
+      "netR": -6.3,
+      "avgR": -0.06,
+      "dd": 17.6,
+      "ret": -7.0
+     }
+    },
+    {
+     "name": "keltner_rev",
+     "family": "meanrev",
+     "desc": "Chạm biên Keltner rồi đóng ngược vào kênh",
+     "train": {
+      "n": 67,
+      "win": 38.8,
+      "pf": 0.71,
+      "netR": -15.1,
+      "avgR": -0.225,
+      "dd": 15.5,
+      "ret": -14.5
+     },
+     "test": {
+      "n": 31,
+      "win": 41.9,
+      "pf": 0.98,
+      "netR": -0.4,
+      "avgR": -0.013,
+      "dd": 5.8,
+      "ret": -0.7
+     },
+     "full": {
+      "n": 98,
+      "win": 39.8,
+      "pf": 0.78,
+      "netR": -15.5,
+      "avgR": -0.158,
+      "dd": 18.4,
+      "ret": -15.1
+     }
+    },
+    {
+     "name": "marubozu",
+     "family": "pattern",
+     "desc": "Marubozu (thân ≥85% biên độ) theo xu hướng + volume",
+     "train": {
+      "n": 112,
+      "win": 35.7,
+      "pf": 0.71,
+      "netR": -24.1,
+      "avgR": -0.215,
+      "dd": 26.0,
+      "ret": -22.2
+     },
+     "test": {
+      "n": 44,
+      "win": 43.2,
+      "pf": 1.13,
+      "netR": 3.5,
+      "avgR": 0.079,
+      "dd": 6.4,
+      "ret": 3.1
+     },
+     "full": {
+      "n": 156,
+      "win": 37.8,
+      "pf": 0.81,
+      "netR": -20.6,
+      "avgR": -0.132,
+      "dd": 26.0,
+      "ret": -19.7
+     }
+    },
+    {
+     "name": "pullback_ema50",
+     "family": "pullback",
+     "desc": "Hồi sâu về EMA50 rồi bật lại",
+     "train": {
+      "n": 187,
+      "win": 26.2,
+      "pf": 0.7,
+      "netR": -48.2,
+      "avgR": -0.258,
+      "dd": 39.5,
+      "ret": -39.5
+     },
+     "test": {
+      "n": 72,
+      "win": 26.4,
+      "pf": 0.77,
+      "netR": -13.2,
+      "avgR": -0.183,
+      "dd": 15.0,
+      "ret": -13.1
+     },
+     "full": {
+      "n": 259,
+      "win": 26.3,
+      "pf": 0.72,
+      "netR": -61.4,
+      "avgR": -0.237,
+      "dd": 48.0,
+      "ret": -47.5
+     }
+    },
+    {
+     "name": "pctb_rev",
+     "family": "meanrev",
+     "desc": "%B Bollinger vượt 1/0 rồi quay vào dải",
+     "train": {
+      "n": 277,
+      "win": 40.4,
+      "pf": 0.69,
+      "netR": -61.5,
+      "avgR": -0.222,
+      "dd": 47.7,
+      "ret": -47.0
+     },
+     "test": {
+      "n": 104,
+      "win": 42.3,
+      "pf": 0.87,
+      "netR": -9.0,
+      "avgR": -0.086,
+      "dd": 16.3,
+      "ret": -9.3
+     },
+     "full": {
+      "n": 381,
+      "win": 40.9,
+      "pf": 0.74,
+      "netR": -70.5,
+      "avgR": -0.185,
+      "dd": 55.2,
+      "ret": -52.0
+     }
+    },
+    {
+     "name": "adx_di_cross",
+     "family": "momentum",
+     "desc": "+DI/-DI cắt nhau khi ADX>20",
+     "train": {
+      "n": 100,
+      "win": 30.0,
+      "pf": 0.68,
+      "netR": -24.7,
+      "avgR": -0.247,
+      "dd": 22.6,
+      "ret": -22.6
+     },
+     "test": {
+      "n": 51,
+      "win": 33.3,
+      "pf": 0.83,
+      "netR": -6.4,
+      "avgR": -0.126,
+      "dd": 10.0,
+      "ret": -6.7
+     },
+     "full": {
+      "n": 151,
+      "win": 31.1,
+      "pf": 0.73,
+      "netR": -31.2,
+      "avgR": -0.206,
+      "dd": 28.4,
+      "ret": -27.8
+     }
+    },
+    {
+     "name": "williams_rev",
+     "family": "meanrev",
+     "desc": "Williams %R cực trị -90/-10 quay đầu",
+     "train": {
+      "n": 394,
+      "win": 36.5,
+      "pf": 0.68,
+      "netR": -96.7,
+      "avgR": -0.245,
+      "dd": 63.8,
+      "ret": -63.2
+     },
+     "test": {
+      "n": 157,
+      "win": 34.4,
+      "pf": 0.71,
+      "netR": -33.5,
+      "avgR": -0.213,
+      "dd": 31.6,
+      "ret": -29.3
+     },
+     "full": {
+      "n": 551,
+      "win": 35.9,
+      "pf": 0.68,
+      "netR": -130.1,
+      "avgR": -0.236,
+      "dd": 74.4,
+      "ret": -74.0
+     }
+    },
+    {
+     "name": "vol_contraction_expansion",
+     "family": "news",
+     "desc": "ATR co hẹp 10 nến rồi nến mở rộng phá biên",
+     "train": {
+      "n": 88,
+      "win": 31.8,
+      "pf": 0.68,
+      "netR": -22.7,
+      "avgR": -0.258,
+      "dd": 23.9,
+      "ret": -21.0
+     },
+     "test": {
+      "n": 19,
+      "win": 31.6,
+      "pf": 0.81,
+      "netR": -2.7,
+      "avgR": -0.143,
+      "dd": 7.4,
+      "ret": -2.9
+     },
+     "full": {
+      "n": 107,
+      "win": 31.8,
+      "pf": 0.7,
+      "netR": -25.4,
+      "avgR": -0.238,
+      "dd": 24.0,
+      "ret": -23.3
+     }
+    },
+    {
+     "name": "squeeze_25",
+     "family": "breakout",
+     "desc": "Nén Bollinger (phân vị ≤25%) rồi bung",
+     "train": {
+      "n": 298,
+      "win": 30.9,
+      "pf": 0.67,
+      "netR": -78.8,
+      "avgR": -0.264,
+      "dd": 58.1,
+      "ret": -55.8
+     },
+     "test": {
+      "n": 146,
+      "win": 35.6,
+      "pf": 0.95,
+      "netR": -5.1,
+      "avgR": -0.035,
+      "dd": 12.4,
+      "ret": -6.4
+     },
+     "full": {
+      "n": 444,
+      "win": 32.4,
+      "pf": 0.76,
+      "netR": -83.9,
+      "avgR": -0.189,
+      "dd": 61.1,
+      "ret": -58.7
+     }
+    },
+    {
+     "name": "nr7_breakout",
+     "family": "breakout",
+     "desc": "Nến NR7 (biên độ hẹp nhất 7 nến) rồi phá biên",
+     "train": {
+      "n": 792,
+      "win": 30.6,
+      "pf": 0.67,
+      "netR": -210.1,
+      "avgR": -0.265,
+      "dd": 89.2,
+      "ret": -88.7
+     },
+     "test": {
+      "n": 331,
+      "win": 38.4,
+      "pf": 1.08,
+      "netR": 17.5,
+      "avgR": 0.053,
+      "dd": 21.8,
+      "ret": 15.0
+     },
+     "full": {
+      "n": 1123,
+      "win": 32.9,
+      "pf": 0.78,
+      "netR": -192.6,
+      "avgR": -0.171,
+      "dd": 89.6,
+      "ret": -87.0
+     }
+    },
+    {
+     "name": "vol_spike_rev",
+     "family": "news",
+     "desc": "Volume z≥3.5 + nến đảo chiều (climax)",
+     "train": {
+      "n": 87,
+      "win": 33.3,
+      "pf": 0.66,
+      "netR": -22.6,
+      "avgR": -0.259,
+      "dd": 23.5,
+      "ret": -20.8
+     },
+     "test": {
+      "n": 40,
+      "win": 40.0,
+      "pf": 0.99,
+      "netR": -0.2,
+      "avgR": -0.005,
+      "dd": 12.3,
+      "ret": -0.6
+     },
+     "full": {
+      "n": 127,
+      "win": 35.4,
+      "pf": 0.75,
+      "netR": -22.8,
+      "avgR": -0.179,
+      "dd": 24.9,
+      "ret": -21.2
+     }
+    },
+    {
+     "name": "three_soldiers",
+     "family": "pattern",
+     "desc": "Ba nến tăng/giảm liên tiếp thân dài (soldiers/crows)",
+     "train": {
+      "n": 514,
+      "win": 33.1,
+      "pf": 0.66,
+      "netR": -134.0,
+      "avgR": -0.261,
+      "dd": 75.7,
+      "ret": -74.9
+     },
+     "test": {
+      "n": 264,
+      "win": 42.8,
+      "pf": 1.1,
+      "netR": 17.0,
+      "avgR": 0.065,
+      "dd": 12.2,
+      "ret": 15.8
+     },
+     "full": {
+      "n": 778,
+      "win": 36.4,
+      "pf": 0.79,
+      "netR": -116.9,
+      "avgR": -0.15,
+      "dd": 75.7,
+      "ret": -70.9
+     }
+    },
+    {
+     "name": "news_ride",
+     "family": "news",
+     "desc": "Đi theo nến tin: đóng ở phần tư mạnh của nến tin thì tiếp diễn",
+     "train": {
+      "n": 326,
+      "win": 35.0,
+      "pf": 0.64,
+      "netR": -85.1,
+      "avgR": -0.261,
+      "dd": 59.7,
+      "ret": -58.3
+     },
+     "test": {
+      "n": 129,
+      "win": 38.0,
+      "pf": 0.8,
+      "netR": -17.1,
+      "avgR": -0.133,
+      "dd": 22.2,
+      "ret": -16.5
+     },
+     "full": {
+      "n": 455,
+      "win": 35.8,
+      "pf": 0.68,
+      "netR": -102.2,
+      "avgR": -0.225,
+      "dd": 67.3,
+      "ret": -65.2
+     }
+    },
+    {
+     "name": "squeeze_15",
+     "family": "breakout",
+     "desc": "Nén Bollinger chặt (phân vị ≤15%) rồi bung",
+     "train": {
+      "n": 244,
+      "win": 29.5,
+      "pf": 0.63,
+      "netR": -75.2,
+      "avgR": -0.308,
+      "dd": 56.8,
+      "ret": -54.0
+     },
+     "test": {
+      "n": 111,
+      "win": 42.3,
+      "pf": 1.26,
+      "netR": 18.5,
+      "avgR": 0.166,
+      "dd": 8.0,
+      "ret": 18.8
+     },
+     "full": {
+      "n": 355,
+      "win": 33.5,
+      "pf": 0.79,
+      "netR": -56.7,
+      "avgR": -0.16,
+      "dd": 57.6,
+      "ret": -45.3
+     }
+    },
+    {
+     "name": "chandelier_flip",
+     "family": "momentum",
+     "desc": "Chandelier Exit (ATR trailing) lật chiều",
+     "train": {
+      "n": 175,
+      "win": 28.6,
+      "pf": 0.58,
+      "netR": -57.3,
+      "avgR": -0.327,
+      "dd": 46.4,
+      "ret": -44.4
+     },
+     "test": {
+      "n": 70,
+      "win": 40.0,
+      "pf": 1.07,
+      "netR": 3.1,
+      "avgR": 0.045,
+      "dd": 9.6,
+      "ret": 2.5
+     },
+     "full": {
+      "n": 245,
+      "win": 31.8,
+      "pf": 0.7,
+      "netR": -54.2,
+      "avgR": -0.221,
+      "dd": 48.9,
+      "ret": -43.0
+     }
+    },
+    {
+     "name": "vwap_dev_15",
+     "family": "meanrev",
+     "desc": "Giá lệch VWAP ≥1.5 ATR quay về",
+     "train": {
+      "n": 241,
+      "win": 38.2,
+      "pf": 0.57,
+      "netR": -77.8,
+      "avgR": -0.323,
+      "dd": 55.1,
+      "ret": -54.8
+     },
+     "test": {
+      "n": 74,
+      "win": 43.2,
+      "pf": 0.85,
+      "netR": -7.3,
+      "avgR": -0.098,
+      "dd": 13.5,
+      "ret": -7.5
+     },
+     "full": {
+      "n": 315,
+      "win": 39.4,
+      "pf": 0.63,
+      "netR": -85.0,
+      "avgR": -0.27,
+      "dd": 61.1,
+      "ret": -58.2
+     }
+    },
+    {
+     "name": "supertrend_14_35",
+     "family": "momentum",
+     "desc": "Supertrend chậm (14,3.5) lật chiều",
+     "train": {
+      "n": 48,
+      "win": 27.1,
+      "pf": 0.55,
+      "netR": -17.5,
+      "avgR": -0.365,
+      "dd": 21.0,
+      "ret": -16.4
+     },
+     "test": {
+      "n": 19,
+      "win": 36.8,
+      "pf": 1.05,
+      "netR": 0.6,
+      "avgR": 0.033,
+      "dd": 4.2,
+      "ret": 0.4
+     },
+     "full": {
+      "n": 67,
+      "win": 29.9,
+      "pf": 0.67,
+      "netR": -16.9,
+      "avgR": -0.252,
+      "dd": 21.0,
+      "ret": -16.0
+     }
+    },
+    {
+     "name": "london_breakout",
+     "family": "session",
+     "desc": "Phá biên phiên Á khi mở cửa London (07–10 UTC)",
+     "train": {
+      "n": 102,
+      "win": 24.5,
+      "pf": 0.45,
+      "netR": -49.7,
+      "avgR": -0.487,
+      "dd": 39.7,
+      "ret": -39.7
+     },
+     "test": {
+      "n": 51,
+      "win": 37.3,
+      "pf": 0.95,
+      "netR": -1.7,
+      "avgR": -0.033,
+      "dd": 14.1,
+      "ret": -2.2
+     },
+     "full": {
+      "n": 153,
+      "win": 28.8,
+      "pf": 0.59,
+      "netR": -51.4,
+      "avgR": -0.336,
+      "dd": 42.7,
+      "ret": -41.0
+     }
+    },
+    {
+     "name": "supertrend_7_25",
+     "family": "momentum",
+     "desc": "Supertrend nhanh (7,2.5) lật chiều",
+     "train": {
+      "n": 41,
+      "win": 22.0,
+      "pf": 0.43,
+      "netR": -20.8,
+      "avgR": -0.507,
+      "dd": 19.2,
+      "ret": -19.1
+     },
+     "test": {
+      "n": 19,
+      "win": 36.8,
+      "pf": 0.93,
+      "netR": -1.0,
+      "avgR": -0.052,
+      "dd": 4.6,
+      "ret": -1.2
+     },
+     "full": {
+      "n": 60,
+      "win": 26.7,
+      "pf": 0.56,
+      "netR": -21.8,
+      "avgR": -0.363,
+      "dd": 21.9,
+      "ret": -20.0
+     }
+    },
+    {
+     "name": "donchian_mid_rev",
+     "family": "meanrev",
+     "desc": "Chạm biên Donchian 20 quay về giữa kênh",
+     "train": {
+      "n": 95,
+      "win": 35.8,
+      "pf": 0.43,
+      "netR": -46.6,
+      "avgR": -0.491,
+      "dd": 40.8,
+      "ret": -37.7
+     },
+     "test": {
+      "n": 5,
+      "win": 60.0,
+      "pf": 1.69,
+      "netR": 1.6,
+      "avgR": 0.317,
+      "dd": 1.2,
+      "ret": 1.6
+     },
+     "full": {
+      "n": 100,
+      "win": 37.0,
+      "pf": 0.47,
+      "netR": -45.0,
+      "avgR": -0.45,
+      "dd": 40.8,
+      "ret": -36.8
+     }
+    },
+    {
+     "name": "zscore_rev",
+     "family": "stat",
+     "desc": "Z-score giá vs SMA20 vượt ±2 quay về",
+     "train": {
+      "n": 58,
+      "win": 27.6,
+      "pf": 0.41,
+      "netR": -30.5,
+      "avgR": -0.526,
+      "dd": 27.0,
+      "ret": -26.6
+     },
+     "test": {
+      "n": 28,
+      "win": 32.1,
+      "pf": 0.64,
+      "netR": -7.7,
+      "avgR": -0.275,
+      "dd": 8.6,
+      "ret": -7.6
+     },
+     "full": {
+      "n": 86,
+      "win": 29.1,
+      "pf": 0.48,
+      "netR": -38.2,
+      "avgR": -0.444,
+      "dd": 33.0,
+      "ret": -32.2
+     }
+    },
+    {
+     "name": "asia_fade",
+     "family": "session",
+     "desc": "Fade cực trị trong phiên Á (00–07 UTC) khi đi ngang",
+     "train": {
+      "n": 45,
+      "win": 26.7,
+      "pf": 0.32,
+      "netR": -30.4,
+      "avgR": -0.676,
+      "dd": 26.5,
+      "ret": -26.5
+     },
+     "test": {
+      "n": 1,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -1.2,
+      "avgR": -1.199,
+      "dd": 1.2,
+      "ret": -1.2
+     },
+     "full": {
+      "n": 46,
+      "win": 26.1,
+      "pf": 0.31,
+      "netR": -31.6,
+      "avgR": -0.688,
+      "dd": 27.4,
+      "ret": -27.4
+     }
+    },
+    {
+     "name": "mfi_rev",
+     "family": "meanrev",
+     "desc": "MFI cực trị <15/>85 quay đầu",
+     "train": {
+      "n": 34,
+      "win": 20.6,
+      "pf": 0.31,
+      "netR": -23.0,
+      "avgR": -0.676,
+      "dd": 21.3,
+      "ret": -20.7
+     },
+     "test": {
+      "n": 14,
+      "win": 28.6,
+      "pf": 0.54,
+      "netR": -5.0,
+      "avgR": -0.359,
+      "dd": 8.1,
+      "ret": -5.0
+     },
+     "full": {
+      "n": 48,
+      "win": 22.9,
+      "pf": 0.36,
+      "netR": -28.0,
+      "avgR": -0.583,
+      "dd": 24.7,
+      "ret": -24.7
+     }
+    },
+    {
+     "name": "bb_rev_2",
+     "family": "meanrev",
+     "desc": "Đóng ngoài Bollinger 2σ rồi quay đầu về giữa dải",
+     "train": {
+      "n": 46,
+      "win": 19.6,
+      "pf": 0.26,
+      "netR": -33.6,
+      "avgR": -0.731,
+      "dd": 29.1,
+      "ret": -28.8
+     },
+     "test": {
+      "n": 23,
+      "win": 26.1,
+      "pf": 0.49,
+      "netR": -9.6,
+      "avgR": -0.419,
+      "dd": 9.5,
+      "ret": -9.3
+     },
+     "full": {
+      "n": 69,
+      "win": 21.7,
+      "pf": 0.32,
+      "netR": -43.3,
+      "avgR": -0.627,
+      "dd": 35.5,
+      "ret": -35.5
+     }
+    },
+    {
+     "name": "atr_spike_momo",
+     "family": "news",
+     "desc": "ATR nhảy ≥1.8× TB + đóng phá biên 5 nến (động lượng sự kiện)",
+     "train": {
+      "n": 16,
+      "win": 12.5,
+      "pf": 0.18,
+      "netR": -12.4,
+      "avgR": -0.777,
+      "dd": 11.8,
+      "ret": -11.8
+     },
+     "test": {
+      "n": 6,
+      "win": 16.7,
+      "pf": 0.29,
+      "netR": -3.7,
+      "avgR": -0.624,
+      "dd": 5.1,
+      "ret": -3.7
+     },
+     "full": {
+      "n": 22,
+      "win": 13.6,
+      "pf": 0.21,
+      "netR": -16.2,
+      "avgR": -0.736,
+      "dd": 16.3,
+      "ret": -15.1
+     }
+    },
+    {
+     "name": "rsi_rev_25",
+     "family": "meanrev",
+     "desc": "RSI≤25/≥75 + ngoài Bollinger",
+     "train": {
+      "n": 4,
+      "win": 25.0,
+      "pf": 0.77,
+      "netR": -0.8,
+      "avgR": -0.199,
+      "dd": 3.5,
+      "ret": -0.9
+     },
+     "test": {
+      "n": 4,
+      "win": 50.0,
+      "pf": 2.76,
+      "netR": 3.8,
+      "avgR": 0.956,
+      "dd": 2.2,
+      "ret": 3.8
+     },
+     "full": {
+      "n": 8,
+      "win": 37.5,
+      "pf": 1.53,
+      "netR": 3.0,
+      "avgR": 0.378,
+      "dd": 3.5,
+      "ret": 2.9
+     }
+    },
+    {
+     "name": "rsi_rev_20",
+     "family": "meanrev",
+     "desc": "RSI≤20/≥80 cực trị + ngoài Bollinger",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "bb_rev_25",
+     "family": "meanrev",
+     "desc": "Đóng ngoài Bollinger 2.5σ (cực trị) quay đầu",
+     "train": {
+      "n": 5,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -6.1,
+      "avgR": -1.219,
+      "dd": 5.9,
+      "ret": -5.9
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 5,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -6.1,
+      "avgR": -1.219,
+      "dd": 5.9,
+      "ret": -5.9
+     }
+    },
+    {
+     "name": "atr_spike_fade",
+     "family": "news",
+     "desc": "Fade cú nhảy ATR khi nến đóng ngược hướng nhảy",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "gap_continuation",
+     "family": "news",
+     "desc": "Gap ≥0.8 ATR + đóng cùng hướng gap (tiếp diễn)",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "gap_fade",
+     "family": "news",
+     "desc": "Gap ≥0.8 ATR + đóng ngược hướng (lấp gap)",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "linreg_channel_rev",
+     "family": "stat",
+     "desc": "Chạm biên kênh hồi quy tuyến tính 20 nến quay về",
+     "train": {
+      "n": 4,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -4.7,
+      "avgR": -1.187,
+      "dd": 4.7,
+      "ret": -4.7
+     },
+     "test": {
+      "n": 2,
+      "win": 100.0,
+      "pf": 99.0,
+      "netR": 2.9,
+      "avgR": 1.461,
+      "dd": 0.0,
+      "ret": 2.9
+     },
+     "full": {
+      "n": 6,
+      "win": 33.3,
+      "pf": 0.62,
+      "netR": -1.8,
+      "avgR": -0.304,
+      "dd": 4.7,
+      "ret": -1.9
+     }
+    },
+    {
+     "name": "capitulation_rev",
+     "family": "news",
+     "desc": "Đầu hàng (capitulation): RSI cực trị + volume climax + nến đảo chiều",
+     "train": {
+      "n": 2,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -2.2,
+      "avgR": -1.077,
+      "dd": 2.1,
+      "ret": -2.1
+     },
+     "test": {
+      "n": 2,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -2.1,
+      "avgR": -1.056,
+      "dd": 2.1,
+      "ret": -2.1
+     },
+     "full": {
+      "n": 4,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -4.3,
+      "avgR": -1.067,
+      "dd": 4.2,
+      "ret": -4.2
+     }
+    }
+   ],
+   "elite": [],
+   "combos": {
+    "combined_all": {
+     "train": {
+      "n": 1038,
+      "win": 36.5,
+      "pf": 0.8,
+      "netR": -150.2,
+      "avgR": -0.145,
+      "dd": 82.5,
+      "ret": -79.7
+     },
+     "test": {
+      "n": 478,
+      "win": 39.5,
+      "pf": 1.03,
+      "netR": 10.7,
+      "avgR": 0.022,
+      "dd": 19.8,
+      "ret": 6.4
+     },
+     "full": {
+      "n": 1516,
+      "win": 37.5,
+      "pf": 0.87,
+      "netR": -139.5,
+      "avgR": -0.092,
+      "dd": 82.5,
+      "ret": -78.4
+     }
+    },
+    "combined_elite": {
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    }
+   }
+  },
+  {
+   "tf": "Min60",
+   "days": 180,
+   "strategies": [
+    {
+     "name": "atr_expansion",
+     "family": "breakout",
+     "desc": "ATR mở rộng >1.5× trung bình + đóng phá biên 10 nến",
+     "train": {
+      "n": 12,
+      "win": 58.3,
+      "pf": 2.41,
+      "netR": 7.4,
+      "avgR": 0.618,
+      "dd": 2.4,
+      "ret": 7.5
+     },
+     "test": {
+      "n": 6,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -5.3,
+      "avgR": -0.886,
+      "dd": 5.2,
+      "ret": -5.2
+     },
+     "full": {
+      "n": 18,
+      "win": 38.9,
+      "pf": 1.2,
+      "netR": 2.1,
+      "avgR": 0.117,
+      "dd": 6.2,
+      "ret": 2.0
+     }
+    },
+    {
+     "name": "rsi_rev_30",
+     "family": "meanrev",
+     "desc": "RSI≤30/≥70 + ngoài Bollinger khi đi ngang",
+     "train": {
+      "n": 33,
+      "win": 45.5,
+      "pf": 1.78,
+      "netR": 15.4,
+      "avgR": 0.466,
+      "dd": 5.3,
+      "ret": 16.0
+     },
+     "test": {
+      "n": 14,
+      "win": 7.1,
+      "pf": 0.26,
+      "netR": -10.2,
+      "avgR": -0.729,
+      "dd": 9.8,
+      "ret": -9.8
+     },
+     "full": {
+      "n": 47,
+      "win": 34.0,
+      "pf": 1.15,
+      "netR": 5.2,
+      "avgR": 0.11,
+      "dd": 13.6,
+      "ret": 4.6
+     }
+    },
+    {
+     "name": "vol_contraction_expansion",
+     "family": "news",
+     "desc": "ATR co hẹp 10 nến rồi nến mở rộng phá biên",
+     "train": {
+      "n": 35,
+      "win": 51.4,
+      "pf": 1.72,
+      "netR": 14.1,
+      "avgR": 0.403,
+      "dd": 4.9,
+      "ret": 14.6
+     },
+     "test": {
+      "n": 13,
+      "win": 46.2,
+      "pf": 1.37,
+      "netR": 2.8,
+      "avgR": 0.218,
+      "dd": 2.8,
+      "ret": 2.7
+     },
+     "full": {
+      "n": 48,
+      "win": 50.0,
+      "pf": 1.62,
+      "netR": 16.9,
+      "avgR": 0.353,
+      "dd": 4.9,
+      "ret": 17.8
+     }
+    },
+    {
+     "name": "squeeze_15",
+     "family": "breakout",
+     "desc": "Nén Bollinger chặt (phân vị ≤15%) rồi bung",
+     "train": {
+      "n": 110,
+      "win": 44.5,
+      "pf": 1.4,
+      "netR": 26.9,
+      "avgR": 0.244,
+      "dd": 5.7,
+      "ret": 29.2
+     },
+     "test": {
+      "n": 46,
+      "win": 39.1,
+      "pf": 1.17,
+      "netR": 5.1,
+      "avgR": 0.11,
+      "dd": 5.3,
+      "ret": 4.7
+     },
+     "full": {
+      "n": 156,
+      "win": 42.9,
+      "pf": 1.33,
+      "netR": 31.9,
+      "avgR": 0.205,
+      "dd": 5.7,
+      "ret": 35.2
+     }
+    },
+    {
+     "name": "ema_12_26",
+     "family": "trend",
+     "desc": "EMA12 cắt EMA26 theo xu hướng",
+     "train": {
+      "n": 50,
+      "win": 46.0,
+      "pf": 1.32,
+      "netR": 9.4,
+      "avgR": 0.187,
+      "dd": 6.6,
+      "ret": 9.3
+     },
+     "test": {
+      "n": 25,
+      "win": 48.0,
+      "pf": 1.4,
+      "netR": 5.5,
+      "avgR": 0.219,
+      "dd": 6.1,
+      "ret": 5.4
+     },
+     "full": {
+      "n": 75,
+      "win": 46.7,
+      "pf": 1.35,
+      "netR": 14.8,
+      "avgR": 0.198,
+      "dd": 7.9,
+      "ret": 15.2
+     }
+    },
+    {
+     "name": "golden_cross",
+     "family": "trend",
+     "desc": "SMA50 cắt SMA200 (golden/death cross)",
+     "train": {
+      "n": 44,
+      "win": 43.2,
+      "pf": 1.32,
+      "netR": 8.1,
+      "avgR": 0.184,
+      "dd": 9.2,
+      "ret": 7.9
+     },
+     "test": {
+      "n": 13,
+      "win": 46.2,
+      "pf": 1.52,
+      "netR": 3.8,
+      "avgR": 0.289,
+      "dd": 3.0,
+      "ret": 3.7
+     },
+     "full": {
+      "n": 57,
+      "win": 43.9,
+      "pf": 1.36,
+      "netR": 11.8,
+      "avgR": 0.208,
+      "dd": 9.2,
+      "ret": 11.9
+     }
+    },
+    {
+     "name": "ichimoku_cloud",
+     "family": "structure",
+     "desc": "Giá phá mây Ichimoku (Kumo breakout)",
+     "train": {
+      "n": 78,
+      "win": 41.0,
+      "pf": 1.29,
+      "netR": 14.0,
+      "avgR": 0.179,
+      "dd": 6.0,
+      "ret": 14.0
+     },
+     "test": {
+      "n": 29,
+      "win": 48.3,
+      "pf": 1.53,
+      "netR": 8.3,
+      "avgR": 0.285,
+      "dd": 5.4,
+      "ret": 8.3
+     },
+     "full": {
+      "n": 107,
+      "win": 43.0,
+      "pf": 1.35,
+      "netR": 22.3,
+      "avgR": 0.208,
+      "dd": 7.4,
+      "ret": 23.5
+     }
+    },
+    {
+     "name": "adx_di_cross",
+     "family": "momentum",
+     "desc": "+DI/-DI cắt nhau khi ADX>20",
+     "train": {
+      "n": 54,
+      "win": 42.6,
+      "pf": 1.23,
+      "netR": 7.6,
+      "avgR": 0.14,
+      "dd": 9.5,
+      "ret": 7.3
+     },
+     "test": {
+      "n": 22,
+      "win": 54.5,
+      "pf": 2.31,
+      "netR": 12.4,
+      "avgR": 0.564,
+      "dd": 3.1,
+      "ret": 12.9
+     },
+     "full": {
+      "n": 76,
+      "win": 46.1,
+      "pf": 1.46,
+      "netR": 20.0,
+      "avgR": 0.263,
+      "dd": 9.5,
+      "ret": 21.2
+     }
+    },
+    {
+     "name": "macd_zero",
+     "family": "momentum",
+     "desc": "MACD line cắt đường 0 theo xu hướng",
+     "train": {
+      "n": 49,
+      "win": 42.9,
+      "pf": 1.22,
+      "netR": 6.6,
+      "avgR": 0.136,
+      "dd": 8.2,
+      "ret": 6.4
+     },
+     "test": {
+      "n": 25,
+      "win": 48.0,
+      "pf": 1.38,
+      "netR": 5.2,
+      "avgR": 0.208,
+      "dd": 6.4,
+      "ret": 5.1
+     },
+     "full": {
+      "n": 74,
+      "win": 44.6,
+      "pf": 1.27,
+      "netR": 11.9,
+      "avgR": 0.16,
+      "dd": 10.5,
+      "ret": 11.8
+     }
+    },
+    {
+     "name": "squeeze_25",
+     "family": "breakout",
+     "desc": "Nén Bollinger (phân vị ≤25%) rồi bung",
+     "train": {
+      "n": 142,
+      "win": 40.8,
+      "pf": 1.21,
+      "netR": 19.3,
+      "avgR": 0.136,
+      "dd": 8.2,
+      "ret": 19.5
+     },
+     "test": {
+      "n": 57,
+      "win": 40.4,
+      "pf": 1.23,
+      "netR": 8.5,
+      "avgR": 0.149,
+      "dd": 7.6,
+      "ret": 8.2
+     },
+     "full": {
+      "n": 199,
+      "win": 40.7,
+      "pf": 1.22,
+      "netR": 27.9,
+      "avgR": 0.14,
+      "dd": 8.2,
+      "ret": 29.3
+     }
+    },
+    {
+     "name": "bos_swing",
+     "family": "structure",
+     "desc": "Phá cấu trúc (BOS): đóng vượt đỉnh/đáy swing gần nhất",
+     "train": {
+      "n": 190,
+      "win": 37.9,
+      "pf": 1.17,
+      "netR": 21.0,
+      "avgR": 0.111,
+      "dd": 13.5,
+      "ret": 20.7
+     },
+     "test": {
+      "n": 84,
+      "win": 33.3,
+      "pf": 1.0,
+      "netR": 0.2,
+      "avgR": 0.002,
+      "dd": 12.8,
+      "ret": -0.7
+     },
+     "full": {
+      "n": 274,
+      "win": 36.5,
+      "pf": 1.12,
+      "netR": 21.2,
+      "avgR": 0.077,
+      "dd": 13.5,
+      "ret": 19.9
+     }
+    },
+    {
+     "name": "news_fade",
+     "family": "news",
+     "desc": "Fade nến tin bị từ chối: râu dài + đóng ngược quá nửa biên độ",
+     "train": {
+      "n": 46,
+      "win": 45.7,
+      "pf": 1.16,
+      "netR": 4.3,
+      "avgR": 0.093,
+      "dd": 6.2,
+      "ret": 4.0
+     },
+     "test": {
+      "n": 20,
+      "win": 40.0,
+      "pf": 0.97,
+      "netR": -0.3,
+      "avgR": -0.017,
+      "dd": 5.1,
+      "ret": -0.5
+     },
+     "full": {
+      "n": 66,
+      "win": 43.9,
+      "pf": 1.1,
+      "netR": 4.0,
+      "avgR": 0.06,
+      "dd": 9.6,
+      "ret": 3.5
+     }
+    },
+    {
+     "name": "tema_cross",
+     "family": "trend",
+     "desc": "TEMA(21) cắt EMA50",
+     "train": {
+      "n": 57,
+      "win": 40.4,
+      "pf": 1.15,
+      "netR": 5.5,
+      "avgR": 0.096,
+      "dd": 10.6,
+      "ret": 5.1
+     },
+     "test": {
+      "n": 35,
+      "win": 45.7,
+      "pf": 1.32,
+      "netR": 6.3,
+      "avgR": 0.179,
+      "dd": 8.5,
+      "ret": 6.1
+     },
+     "full": {
+      "n": 92,
+      "win": 42.4,
+      "pf": 1.21,
+      "netR": 11.7,
+      "avgR": 0.128,
+      "dd": 12.6,
+      "ret": 11.5
+     }
+    },
+    {
+     "name": "bb_breakout",
+     "family": "breakout",
+     "desc": "Đóng ngoài Bollinger(20,2) theo xu hướng + volume",
+     "train": {
+      "n": 172,
+      "win": 39.0,
+      "pf": 1.14,
+      "netR": 15.2,
+      "avgR": 0.088,
+      "dd": 12.8,
+      "ret": 14.3
+     },
+     "test": {
+      "n": 82,
+      "win": 41.5,
+      "pf": 1.29,
+      "netR": 14.3,
+      "avgR": 0.174,
+      "dd": 7.9,
+      "ret": 14.4
+     },
+     "full": {
+      "n": 254,
+      "win": 39.8,
+      "pf": 1.18,
+      "netR": 29.5,
+      "avgR": 0.116,
+      "dd": 16.2,
+      "ret": 30.7
+     }
+    },
+    {
+     "name": "linreg_slope_trend",
+     "family": "stat",
+     "desc": "Độ dốc hồi quy 20 nến mạnh + giá phá đỉnh ngắn",
+     "train": {
+      "n": 156,
+      "win": 40.4,
+      "pf": 1.13,
+      "netR": 13.3,
+      "avgR": 0.085,
+      "dd": 12.2,
+      "ret": 12.5
+     },
+     "test": {
+      "n": 74,
+      "win": 39.2,
+      "pf": 1.14,
+      "netR": 6.6,
+      "avgR": 0.089,
+      "dd": 10.3,
+      "ret": 6.0
+     },
+     "full": {
+      "n": 230,
+      "win": 40.0,
+      "pf": 1.14,
+      "netR": 19.9,
+      "avgR": 0.086,
+      "dd": 12.2,
+      "ret": 19.3
+     }
+    },
+    {
+     "name": "bb_rev_2",
+     "family": "meanrev",
+     "desc": "Đóng ngoài Bollinger 2σ rồi quay đầu về giữa dải",
+     "train": {
+      "n": 20,
+      "win": 45.0,
+      "pf": 1.12,
+      "netR": 1.4,
+      "avgR": 0.07,
+      "dd": 6.4,
+      "ret": 1.2
+     },
+     "test": {
+      "n": 9,
+      "win": 33.3,
+      "pf": 0.72,
+      "netR": -1.8,
+      "avgR": -0.195,
+      "dd": 3.8,
+      "ret": -1.8
+     },
+     "full": {
+      "n": 29,
+      "win": 41.4,
+      "pf": 0.98,
+      "netR": -0.4,
+      "avgR": -0.012,
+      "dd": 6.4,
+      "ret": -0.6
+     }
+    },
+    {
+     "name": "range_break_retest",
+     "family": "breakout",
+     "desc": "Phá biên 20 nến rồi retest giữ được biên",
+     "train": {
+      "n": 162,
+      "win": 34.6,
+      "pf": 1.1,
+      "netR": 11.6,
+      "avgR": 0.072,
+      "dd": 11.9,
+      "ret": 10.0
+     },
+     "test": {
+      "n": 73,
+      "win": 37.0,
+      "pf": 1.29,
+      "netR": 13.8,
+      "avgR": 0.189,
+      "dd": 11.0,
+      "ret": 13.7
+     },
+     "full": {
+      "n": 235,
+      "win": 35.3,
+      "pf": 1.16,
+      "netR": 25.4,
+      "avgR": 0.108,
+      "dd": 11.9,
+      "ret": 25.1
+     }
+    },
+    {
+     "name": "donchian_width_exp",
+     "family": "stat",
+     "desc": "Độ rộng Donchian mở rộng + phá biên (volatility breakout)",
+     "train": {
+      "n": 84,
+      "win": 39.3,
+      "pf": 1.1,
+      "netR": 5.4,
+      "avgR": 0.064,
+      "dd": 11.2,
+      "ret": 4.7
+     },
+     "test": {
+      "n": 38,
+      "win": 21.1,
+      "pf": 0.49,
+      "netR": -15.0,
+      "avgR": -0.395,
+      "dd": 15.9,
+      "ret": -14.2
+     },
+     "full": {
+      "n": 122,
+      "win": 33.6,
+      "pf": 0.89,
+      "netR": -9.6,
+      "avgR": -0.079,
+      "dd": 15.9,
+      "ret": -10.1
+     }
+    },
+    {
+     "name": "rsi_trend",
+     "family": "momentum",
+     "desc": "RSI giữ vùng xu hướng (50-70 tăng / 30-50 giảm) + giá phá đỉnh ngắn",
+     "train": {
+      "n": 201,
+      "win": 39.8,
+      "pf": 1.08,
+      "netR": 9.9,
+      "avgR": 0.049,
+      "dd": 10.8,
+      "ret": 8.3
+     },
+     "test": {
+      "n": 87,
+      "win": 46.0,
+      "pf": 1.45,
+      "netR": 22.0,
+      "avgR": 0.253,
+      "dd": 4.3,
+      "ret": 23.5
+     },
+     "full": {
+      "n": 288,
+      "win": 41.7,
+      "pf": 1.18,
+      "netR": 31.9,
+      "avgR": 0.111,
+      "dd": 10.8,
+      "ret": 33.7
+     }
+    },
+    {
+     "name": "doji_break",
+     "family": "pattern",
+     "desc": "Doji sau xung rồi phá biên doji theo xu hướng",
+     "train": {
+      "n": 101,
+      "win": 37.6,
+      "pf": 1.07,
+      "netR": 4.9,
+      "avgR": 0.048,
+      "dd": 10.6,
+      "ret": 3.9
+     },
+     "test": {
+      "n": 46,
+      "win": 47.8,
+      "pf": 1.69,
+      "netR": 17.5,
+      "avgR": 0.38,
+      "dd": 7.1,
+      "ret": 18.5
+     },
+     "full": {
+      "n": 147,
+      "win": 40.8,
+      "pf": 1.24,
+      "netR": 22.3,
+      "avgR": 0.152,
+      "dd": 10.6,
+      "ret": 23.1
+     }
+    },
+    {
+     "name": "donchian_10",
+     "family": "breakout",
+     "desc": "Phá Donchian 10 (Turtle ngắn)",
+     "train": {
+      "n": 151,
+      "win": 37.1,
+      "pf": 1.06,
+      "netR": 6.5,
+      "avgR": 0.043,
+      "dd": 10.8,
+      "ret": 5.1
+     },
+     "test": {
+      "n": 74,
+      "win": 35.1,
+      "pf": 1.02,
+      "netR": 1.0,
+      "avgR": 0.014,
+      "dd": 10.5,
+      "ret": 0.3
+     },
+     "full": {
+      "n": 225,
+      "win": 36.4,
+      "pf": 1.05,
+      "netR": 7.5,
+      "avgR": 0.033,
+      "dd": 17.7,
+      "ret": 5.4
+     }
+    },
+    {
+     "name": "regime_strength_break",
+     "family": "composite",
+     "desc": "Regime trend mạnh (strength≥70) + phá biên 10 nến",
+     "train": {
+      "n": 103,
+      "win": 36.9,
+      "pf": 1.06,
+      "netR": 4.0,
+      "avgR": 0.039,
+      "dd": 12.2,
+      "ret": 2.9
+     },
+     "test": {
+      "n": 56,
+      "win": 28.6,
+      "pf": 0.73,
+      "netR": -11.1,
+      "avgR": -0.198,
+      "dd": 15.2,
+      "ret": -10.9
+     },
+     "full": {
+      "n": 159,
+      "win": 34.0,
+      "pf": 0.94,
+      "netR": -7.1,
+      "avgR": -0.045,
+      "dd": 15.2,
+      "ret": -8.3
+     }
+    },
+    {
+     "name": "donchian_20",
+     "family": "breakout",
+     "desc": "Phá Donchian 20 (Turtle chuẩn)",
+     "train": {
+      "n": 136,
+      "win": 36.8,
+      "pf": 1.05,
+      "netR": 4.5,
+      "avgR": 0.033,
+      "dd": 8.5,
+      "ret": 3.1
+     },
+     "test": {
+      "n": 67,
+      "win": 31.3,
+      "pf": 0.86,
+      "netR": -6.7,
+      "avgR": -0.099,
+      "dd": 13.9,
+      "ret": -7.0
+     },
+     "full": {
+      "n": 203,
+      "win": 35.0,
+      "pf": 0.98,
+      "netR": -2.2,
+      "avgR": -0.011,
+      "dd": 16.6,
+      "ret": -4.1
+     }
+    },
+    {
+     "name": "inside_bar",
+     "family": "breakout",
+     "desc": "Inside bar rồi phá biên nến mẹ theo xu hướng",
+     "train": {
+      "n": 116,
+      "win": 37.1,
+      "pf": 1.05,
+      "netR": 4.0,
+      "avgR": 0.034,
+      "dd": 14.2,
+      "ret": 2.8
+     },
+     "test": {
+      "n": 49,
+      "win": 49.0,
+      "pf": 1.83,
+      "netR": 21.3,
+      "avgR": 0.434,
+      "dd": 5.6,
+      "ret": 23.0
+     },
+     "full": {
+      "n": 165,
+      "win": 40.6,
+      "pf": 1.24,
+      "netR": 25.3,
+      "avgR": 0.153,
+      "dd": 14.2,
+      "ret": 26.4
+     }
+    },
+    {
+     "name": "climax_exhaustion",
+     "family": "news",
+     "desc": "Kiệt sức climax: 3 nến cùng hướng biên độ tăng dần rồi nến ngược",
+     "train": {
+      "n": 146,
+      "win": 41.8,
+      "pf": 1.05,
+      "netR": 4.6,
+      "avgR": 0.032,
+      "dd": 9.9,
+      "ret": 3.4
+     },
+     "test": {
+      "n": 75,
+      "win": 26.7,
+      "pf": 0.55,
+      "netR": -25.9,
+      "avgR": -0.346,
+      "dd": 25.6,
+      "ret": -23.3
+     },
+     "full": {
+      "n": 221,
+      "win": 36.7,
+      "pf": 0.86,
+      "netR": -21.3,
+      "avgR": -0.097,
+      "dd": 31.2,
+      "ret": -20.7
+     }
+    },
+    {
+     "name": "news_retest",
+     "family": "news",
+     "desc": "Phá biên nến tin trong 5 nến sau (retest breakout)",
+     "train": {
+      "n": 105,
+      "win": 39.0,
+      "pf": 1.03,
+      "netR": 1.8,
+      "avgR": 0.018,
+      "dd": 16.6,
+      "ret": 0.9
+     },
+     "test": {
+      "n": 65,
+      "win": 40.0,
+      "pf": 1.18,
+      "netR": 7.1,
+      "avgR": 0.11,
+      "dd": 6.9,
+      "ret": 6.7
+     },
+     "full": {
+      "n": 170,
+      "win": 39.4,
+      "pf": 1.08,
+      "netR": 9.0,
+      "avgR": 0.053,
+      "dd": 16.6,
+      "ret": 7.6
+     }
+    },
+    {
+     "name": "ema_20_50",
+     "family": "trend",
+     "desc": "EMA20 cắt EMA50 theo xu hướng",
+     "train": {
+      "n": 66,
+      "win": 39.4,
+      "pf": 1.01,
+      "netR": 0.5,
+      "avgR": 0.008,
+      "dd": 8.3,
+      "ret": -0.1
+     },
+     "test": {
+      "n": 34,
+      "win": 50.0,
+      "pf": 1.55,
+      "netR": 9.8,
+      "avgR": 0.288,
+      "dd": 4.6,
+      "ret": 9.9
+     },
+     "full": {
+      "n": 100,
+      "win": 43.0,
+      "pf": 1.17,
+      "netR": 10.3,
+      "avgR": 0.103,
+      "dd": 8.3,
+      "ret": 9.9
+     }
+    },
+    {
+     "name": "donchian_55",
+     "family": "breakout",
+     "desc": "Phá Donchian 55 (Turtle dài)",
+     "train": {
+      "n": 121,
+      "win": 35.5,
+      "pf": 1.0,
+      "netR": -0.4,
+      "avgR": -0.003,
+      "dd": 12.0,
+      "ret": -1.6
+     },
+     "test": {
+      "n": 60,
+      "win": 26.7,
+      "pf": 0.7,
+      "netR": -13.5,
+      "avgR": -0.224,
+      "dd": 20.0,
+      "ret": -13.1
+     },
+     "full": {
+      "n": 181,
+      "win": 32.6,
+      "pf": 0.89,
+      "netR": -13.8,
+      "avgR": -0.077,
+      "dd": 24.7,
+      "ret": -14.5
+     }
+    },
+    {
+     "name": "pullback_ema50",
+     "family": "pullback",
+     "desc": "Hồi sâu về EMA50 rồi bật lại",
+     "train": {
+      "n": 99,
+      "win": 31.3,
+      "pf": 1.0,
+      "netR": -0.3,
+      "avgR": -0.003,
+      "dd": 15.6,
+      "ret": -1.5
+     },
+     "test": {
+      "n": 36,
+      "win": 36.1,
+      "pf": 1.31,
+      "netR": 7.5,
+      "avgR": 0.209,
+      "dd": 5.8,
+      "ret": 7.3
+     },
+     "full": {
+      "n": 135,
+      "win": 32.6,
+      "pf": 1.07,
+      "netR": 7.2,
+      "avgR": 0.053,
+      "dd": 15.6,
+      "ret": 5.6
+     }
+    },
+    {
+     "name": "adaptive_ema",
+     "family": "stat",
+     "desc": "EMA thích ứng (Kaufman-lite): giá cắt đường thích ứng theo xu hướng",
+     "train": {
+      "n": 145,
+      "win": 37.2,
+      "pf": 1.0,
+      "netR": -0.3,
+      "avgR": -0.002,
+      "dd": 13.0,
+      "ret": -1.6
+     },
+     "test": {
+      "n": 72,
+      "win": 38.9,
+      "pf": 1.09,
+      "netR": 4.2,
+      "avgR": 0.058,
+      "dd": 8.8,
+      "ret": 3.6
+     },
+     "full": {
+      "n": 217,
+      "win": 37.8,
+      "pf": 1.03,
+      "netR": 3.9,
+      "avgR": 0.018,
+      "dd": 13.0,
+      "ret": 1.9
+     }
+    },
+    {
+     "name": "trend_alignment",
+     "family": "composite",
+     "desc": "Điểm căn chỉnh xu hướng: EMA50/200 + MACD + RSI + ADX cùng phía",
+     "train": {
+      "n": 158,
+      "win": 35.4,
+      "pf": 1.0,
+      "netR": 0.1,
+      "avgR": 0.0,
+      "dd": 18.8,
+      "ret": -1.6
+     },
+     "test": {
+      "n": 77,
+      "win": 44.2,
+      "pf": 1.45,
+      "netR": 19.7,
+      "avgR": 0.256,
+      "dd": 7.6,
+      "ret": 20.8
+     },
+     "full": {
+      "n": 235,
+      "win": 38.3,
+      "pf": 1.13,
+      "netR": 19.8,
+      "avgR": 0.084,
+      "dd": 18.8,
+      "ret": 18.9
+     }
+    },
+    {
+     "name": "marubozu",
+     "family": "pattern",
+     "desc": "Marubozu (thân ≥85% biên độ) theo xu hướng + volume",
+     "train": {
+      "n": 43,
+      "win": 39.5,
+      "pf": 0.98,
+      "netR": -0.5,
+      "avgR": -0.011,
+      "dd": 8.0,
+      "ret": -0.8
+     },
+     "test": {
+      "n": 23,
+      "win": 39.1,
+      "pf": 1.02,
+      "netR": 0.3,
+      "avgR": 0.012,
+      "dd": 6.4,
+      "ret": 0.1
+     },
+     "full": {
+      "n": 66,
+      "win": 39.4,
+      "pf": 1.0,
+      "netR": -0.2,
+      "avgR": -0.003,
+      "dd": 8.0,
+      "ret": -0.8
+     }
+    },
+    {
+     "name": "indicator_vote",
+     "family": "composite",
+     "desc": "Bỏ phiếu 5 chỉ báo (EMA/MACD/RSI/Stoch/ADX): ≥4 cùng phía",
+     "train": {
+      "n": 362,
+      "win": 37.0,
+      "pf": 0.98,
+      "netR": -5.3,
+      "avgR": -0.015,
+      "dd": 22.9,
+      "ret": -8.3
+     },
+     "test": {
+      "n": 176,
+      "win": 43.2,
+      "pf": 1.26,
+      "netR": 26.8,
+      "avgR": 0.152,
+      "dd": 9.3,
+      "ret": 28.5
+     },
+     "full": {
+      "n": 538,
+      "win": 39.0,
+      "pf": 1.06,
+      "netR": 21.5,
+      "avgR": 0.04,
+      "dd": 28.7,
+      "ret": 17.8
+     }
+    },
+    {
+     "name": "supertrend_14_35",
+     "family": "momentum",
+     "desc": "Supertrend chậm (14,3.5) lật chiều",
+     "train": {
+      "n": 30,
+      "win": 36.7,
+      "pf": 0.97,
+      "netR": -0.6,
+      "avgR": -0.02,
+      "dd": 5.9,
+      "ret": -0.9
+     },
+     "test": {
+      "n": 13,
+      "win": 30.8,
+      "pf": 0.84,
+      "netR": -1.5,
+      "avgR": -0.116,
+      "dd": 8.0,
+      "ret": -1.6
+     },
+     "full": {
+      "n": 43,
+      "win": 34.9,
+      "pf": 0.93,
+      "netR": -2.1,
+      "avgR": -0.049,
+      "dd": 10.2,
+      "ret": -2.5
+     }
+    },
+    {
+     "name": "regime_switcher",
+     "family": "composite",
+     "desc": "Chuyển đổi theo regime: trend→pullback EMA21, range→RSI cực trị",
+     "train": {
+      "n": 183,
+      "win": 30.6,
+      "pf": 0.97,
+      "netR": -4.6,
+      "avgR": -0.025,
+      "dd": 24.7,
+      "ret": -6.7
+     },
+     "test": {
+      "n": 85,
+      "win": 31.8,
+      "pf": 1.1,
+      "netR": 5.8,
+      "avgR": 0.069,
+      "dd": 8.2,
+      "ret": 4.8
+     },
+     "full": {
+      "n": 268,
+      "win": 31.0,
+      "pf": 1.01,
+      "netR": 1.3,
+      "avgR": 0.005,
+      "dd": 24.7,
+      "ret": -2.2
+     }
+    },
+    {
+     "name": "ema_ribbon",
+     "family": "trend",
+     "desc": "Dải EMA 5>13>21>50 xếp hàng + giá hồi chạm EMA13 rồi bật",
+     "train": {
+      "n": 247,
+      "win": 33.2,
+      "pf": 0.96,
+      "netR": -7.4,
+      "avgR": -0.03,
+      "dd": 23.2,
+      "ret": -9.6
+     },
+     "test": {
+      "n": 122,
+      "win": 36.1,
+      "pf": 1.15,
+      "netR": 12.0,
+      "avgR": 0.098,
+      "dd": 8.4,
+      "ret": 11.1
+     },
+     "full": {
+      "n": 369,
+      "win": 34.1,
+      "pf": 1.02,
+      "netR": 4.5,
+      "avgR": 0.012,
+      "dd": 23.2,
+      "ret": 0.4
+     }
+    },
+    {
+     "name": "pullback_ema21",
+     "family": "pullback",
+     "desc": "Hồi về EMA21 rồi bật lại theo xu hướng",
+     "train": {
+      "n": 171,
+      "win": 30.4,
+      "pf": 0.96,
+      "netR": -5.1,
+      "avgR": -0.03,
+      "dd": 24.1,
+      "ret": -7.0
+     },
+     "test": {
+      "n": 82,
+      "win": 35.4,
+      "pf": 1.27,
+      "netR": 14.9,
+      "avgR": 0.182,
+      "dd": 7.5,
+      "ret": 14.8
+     },
+     "full": {
+      "n": 253,
+      "win": 32.0,
+      "pf": 1.05,
+      "netR": 9.8,
+      "avgR": 0.039,
+      "dd": 24.1,
+      "ret": 6.7
+     }
+    },
+    {
+     "name": "engulfing_trend",
+     "family": "structure",
+     "desc": "Nến nhấn chìm (engulfing) theo xu hướng",
+     "train": {
+      "n": 292,
+      "win": 34.9,
+      "pf": 0.95,
+      "netR": -9.6,
+      "avgR": -0.033,
+      "dd": 22.3,
+      "ret": -11.8
+     },
+     "test": {
+      "n": 144,
+      "win": 46.5,
+      "pf": 1.58,
+      "netR": 46.5,
+      "avgR": 0.323,
+      "dd": 8.1,
+      "ret": 56.6
+     },
+     "full": {
+      "n": 436,
+      "win": 38.8,
+      "pf": 1.13,
+      "netR": 36.9,
+      "avgR": 0.085,
+      "dd": 23.1,
+      "ret": 38.1
+     }
+    },
+    {
+     "name": "rsi_divergence",
+     "family": "divergence",
+     "desc": "Phân kỳ RSI(14) với giá",
+     "train": {
+      "n": 186,
+      "win": 37.1,
+      "pf": 0.95,
+      "netR": -6.6,
+      "avgR": -0.035,
+      "dd": 16.6,
+      "ret": -8.0
+     },
+     "test": {
+      "n": 80,
+      "win": 35.0,
+      "pf": 0.93,
+      "netR": -4.0,
+      "avgR": -0.05,
+      "dd": 18.5,
+      "ret": -4.6
+     },
+     "full": {
+      "n": 266,
+      "win": 36.5,
+      "pf": 0.94,
+      "netR": -10.6,
+      "avgR": -0.04,
+      "dd": 27.5,
+      "ret": -12.3
+     }
+    },
+    {
+     "name": "order_block",
+     "family": "structure",
+     "desc": "Bật tại order block (nến ngược cuối trước xung)",
+     "train": {
+      "n": 115,
+      "win": 31.3,
+      "pf": 0.94,
+      "netR": -5.2,
+      "avgR": -0.045,
+      "dd": 17.0,
+      "ret": -6.3
+     },
+     "test": {
+      "n": 52,
+      "win": 25.0,
+      "pf": 0.72,
+      "netR": -11.3,
+      "avgR": -0.218,
+      "dd": 14.3,
+      "ret": -11.2
+     },
+     "full": {
+      "n": 167,
+      "win": 29.3,
+      "pf": 0.87,
+      "netR": -16.5,
+      "avgR": -0.099,
+      "dd": 25.4,
+      "ret": -16.8
+     }
+    },
+    {
+     "name": "three_soldiers",
+     "family": "pattern",
+     "desc": "Ba nến tăng/giảm liên tiếp thân dài (soldiers/crows)",
+     "train": {
+      "n": 257,
+      "win": 38.5,
+      "pf": 0.94,
+      "netR": -10.5,
+      "avgR": -0.041,
+      "dd": 23.8,
+      "ret": -11.9
+     },
+     "test": {
+      "n": 135,
+      "win": 37.0,
+      "pf": 0.91,
+      "netR": -7.5,
+      "avgR": -0.056,
+      "dd": 15.2,
+      "ret": -8.3
+     },
+     "full": {
+      "n": 392,
+      "win": 38.0,
+      "pf": 0.93,
+      "netR": -18.0,
+      "avgR": -0.046,
+      "dd": 29.7,
+      "ret": -19.2
+     }
+    },
+    {
+     "name": "tweezer",
+     "family": "pattern",
+     "desc": "Tweezer top/bottom: hai đỉnh/đáy bằng nhau đảo chiều",
+     "train": {
+      "n": 448,
+      "win": 37.1,
+      "pf": 0.93,
+      "netR": -22.7,
+      "avgR": -0.051,
+      "dd": 35.9,
+      "ret": -23.5
+     },
+     "test": {
+      "n": 206,
+      "win": 32.5,
+      "pf": 0.78,
+      "netR": -31.9,
+      "avgR": -0.155,
+      "dd": 39.4,
+      "ret": -28.6
+     },
+     "full": {
+      "n": 654,
+      "win": 35.6,
+      "pf": 0.88,
+      "netR": -54.5,
+      "avgR": -0.083,
+      "dd": 51.7,
+      "ret": -45.4
+     }
+    },
+    {
+     "name": "ny_breakout",
+     "family": "session",
+     "desc": "Phá biên phiên Âu khi mở cửa New York (13–16 UTC)",
+     "train": {
+      "n": 190,
+      "win": 36.3,
+      "pf": 0.93,
+      "netR": -9.6,
+      "avgR": -0.051,
+      "dd": 19.0,
+      "ret": -10.7
+     },
+     "test": {
+      "n": 97,
+      "win": 32.0,
+      "pf": 0.78,
+      "netR": -14.9,
+      "avgR": -0.153,
+      "dd": 17.1,
+      "ret": -14.5
+     },
+     "full": {
+      "n": 287,
+      "win": 34.8,
+      "pf": 0.88,
+      "netR": -24.5,
+      "avgR": -0.085,
+      "dd": 30.1,
+      "ret": -23.7
+     }
+    },
+    {
+     "name": "ema200_pullback",
+     "family": "pullback",
+     "desc": "Xu hướng lớn EMA200 + hồi về EMA21 bật lại",
+     "train": {
+      "n": 267,
+      "win": 31.5,
+      "pf": 0.93,
+      "netR": -14.1,
+      "avgR": -0.053,
+      "dd": 25.3,
+      "ret": -15.7
+     },
+     "test": {
+      "n": 138,
+      "win": 33.3,
+      "pf": 1.1,
+      "netR": 9.1,
+      "avgR": 0.066,
+      "dd": 13.5,
+      "ret": 7.7
+     },
+     "full": {
+      "n": 405,
+      "win": 32.1,
+      "pf": 0.98,
+      "netR": -5.0,
+      "avgR": -0.012,
+      "dd": 26.6,
+      "ret": -9.2
+     }
+    },
+    {
+     "name": "hammer_star",
+     "family": "pattern",
+     "desc": "Hammer/shooting star tại cực trị Bollinger",
+     "train": {
+      "n": 252,
+      "win": 36.9,
+      "pf": 0.92,
+      "netR": -14.0,
+      "avgR": -0.056,
+      "dd": 27.3,
+      "ret": -15.1
+     },
+     "test": {
+      "n": 117,
+      "win": 29.9,
+      "pf": 0.71,
+      "netR": -25.3,
+      "avgR": -0.217,
+      "dd": 25.7,
+      "ret": -23.2
+     },
+     "full": {
+      "n": 369,
+      "win": 34.7,
+      "pf": 0.85,
+      "netR": -39.4,
+      "avgR": -0.107,
+      "dd": 38.4,
+      "ret": -34.7
+     }
+    },
+    {
+     "name": "vol_breakout_close",
+     "family": "breakout",
+     "desc": "Đóng vượt đóng trước ≥0.5 ATR + volume ≥1.5×",
+     "train": {
+      "n": 214,
+      "win": 37.9,
+      "pf": 0.91,
+      "netR": -12.9,
+      "avgR": -0.06,
+      "dd": 20.3,
+      "ret": -13.7
+     },
+     "test": {
+      "n": 92,
+      "win": 40.2,
+      "pf": 1.05,
+      "netR": 2.8,
+      "avgR": 0.031,
+      "dd": 9.4,
+      "ret": 2.1
+     },
+     "full": {
+      "n": 306,
+      "win": 38.6,
+      "pf": 0.95,
+      "netR": -10.1,
+      "avgR": -0.033,
+      "dd": 24.1,
+      "ret": -11.9
+     }
+    },
+    {
+     "name": "london_breakout",
+     "family": "session",
+     "desc": "Phá biên phiên Á khi mở cửa London (07–10 UTC)",
+     "train": {
+      "n": 138,
+      "win": 35.5,
+      "pf": 0.9,
+      "netR": -10.0,
+      "avgR": -0.073,
+      "dd": 17.1,
+      "ret": -10.7
+     },
+     "test": {
+      "n": 55,
+      "win": 40.0,
+      "pf": 1.13,
+      "netR": 4.7,
+      "avgR": 0.085,
+      "dd": 6.4,
+      "ret": 4.2
+     },
+     "full": {
+      "n": 193,
+      "win": 36.8,
+      "pf": 0.96,
+      "netR": -5.3,
+      "avgR": -0.028,
+      "dd": 21.9,
+      "ret": -6.9
+     }
+    },
+    {
+     "name": "roc_momentum",
+     "family": "momentum",
+     "desc": "ROC(10) vượt ngưỡng động lượng theo xu hướng",
+     "train": {
+      "n": 339,
+      "win": 36.3,
+      "pf": 0.88,
+      "netR": -27.6,
+      "avgR": -0.081,
+      "dd": 30.2,
+      "ret": -26.3
+     },
+     "test": {
+      "n": 167,
+      "win": 44.9,
+      "pf": 1.26,
+      "netR": 24.9,
+      "avgR": 0.149,
+      "dd": 9.9,
+      "ret": 26.5
+     },
+     "full": {
+      "n": 506,
+      "win": 39.1,
+      "pf": 0.99,
+      "netR": -2.7,
+      "avgR": -0.005,
+      "dd": 33.2,
+      "ret": -6.8
+     }
+    },
+    {
+     "name": "news_drift",
+     "family": "news",
+     "desc": "Trôi sau tin: 3 nến đóng cùng hướng sau nến tin",
+     "train": {
+      "n": 85,
+      "win": 36.5,
+      "pf": 0.88,
+      "netR": -6.9,
+      "avgR": -0.081,
+      "dd": 15.0,
+      "ret": -7.3
+     },
+     "test": {
+      "n": 34,
+      "win": 52.9,
+      "pf": 1.8,
+      "netR": 13.4,
+      "avgR": 0.393,
+      "dd": 4.2,
+      "ret": 13.9
+     },
+     "full": {
+      "n": 119,
+      "win": 41.2,
+      "pf": 1.09,
+      "netR": 6.5,
+      "avgR": 0.055,
+      "dd": 15.0,
+      "ret": 5.6
+     }
+    },
+    {
+     "name": "ema_9_21",
+     "family": "trend",
+     "desc": "EMA9 cắt EMA21 theo xu hướng",
+     "train": {
+      "n": 36,
+      "win": 36.1,
+      "pf": 0.87,
+      "netR": -3.1,
+      "avgR": -0.087,
+      "dd": 8.9,
+      "ret": -3.4
+     },
+     "test": {
+      "n": 17,
+      "win": 52.9,
+      "pf": 1.82,
+      "netR": 6.8,
+      "avgR": 0.403,
+      "dd": 4.2,
+      "ret": 6.9
+     },
+     "full": {
+      "n": 53,
+      "win": 41.5,
+      "pf": 1.11,
+      "netR": 3.7,
+      "avgR": 0.07,
+      "dd": 11.1,
+      "ret": 3.3
+     }
+    },
+    {
+     "name": "macd_12_26",
+     "family": "momentum",
+     "desc": "MACD(12,26,9) histogram lật dấu cùng phía 0",
+     "train": {
+      "n": 98,
+      "win": 32.7,
+      "pf": 0.87,
+      "netR": -9.4,
+      "avgR": -0.096,
+      "dd": 19.8,
+      "ret": -9.9
+     },
+     "test": {
+      "n": 49,
+      "win": 40.8,
+      "pf": 1.29,
+      "netR": 8.7,
+      "avgR": 0.178,
+      "dd": 7.0,
+      "ret": 8.5
+     },
+     "full": {
+      "n": 147,
+      "win": 35.4,
+      "pf": 0.99,
+      "netR": -0.7,
+      "avgR": -0.005,
+      "dd": 19.8,
+      "ret": -2.2
+     }
+    },
+    {
+     "name": "keltner_breakout",
+     "family": "breakout",
+     "desc": "Đóng ngoài kênh Keltner (EMA20 ± 2ATR)",
+     "train": {
+      "n": 192,
+      "win": 32.8,
+      "pf": 0.87,
+      "netR": -18.3,
+      "avgR": -0.096,
+      "dd": 25.0,
+      "ret": -18.3
+     },
+     "test": {
+      "n": 98,
+      "win": 32.7,
+      "pf": 0.84,
+      "netR": -10.8,
+      "avgR": -0.111,
+      "dd": 17.1,
+      "ret": -11.1
+     },
+     "full": {
+      "n": 290,
+      "win": 32.8,
+      "pf": 0.86,
+      "netR": -29.2,
+      "avgR": -0.101,
+      "dd": 33.6,
+      "ret": -27.4
+     }
+    },
+    {
+     "name": "pullback_vwap",
+     "family": "pullback",
+     "desc": "Hồi về VWAP(48) rồi bật lại theo xu hướng",
+     "train": {
+      "n": 172,
+      "win": 29.7,
+      "pf": 0.87,
+      "netR": -16.8,
+      "avgR": -0.097,
+      "dd": 28.6,
+      "ret": -17.1
+     },
+     "test": {
+      "n": 80,
+      "win": 36.2,
+      "pf": 1.14,
+      "netR": 7.5,
+      "avgR": 0.093,
+      "dd": 14.1,
+      "ret": 6.7
+     },
+     "full": {
+      "n": 252,
+      "win": 31.7,
+      "pf": 0.95,
+      "netR": -9.3,
+      "avgR": -0.037,
+      "dd": 30.6,
+      "ret": -11.5
+     }
+    },
+    {
+     "name": "zscore_rev",
+     "family": "stat",
+     "desc": "Z-score giá vs SMA20 vượt ±2 quay về",
+     "train": {
+      "n": 26,
+      "win": 38.5,
+      "pf": 0.87,
+      "netR": -2.3,
+      "avgR": -0.088,
+      "dd": 9.7,
+      "ret": -2.5
+     },
+     "test": {
+      "n": 12,
+      "win": 25.0,
+      "pf": 0.49,
+      "netR": -4.9,
+      "avgR": -0.406,
+      "dd": 6.3,
+      "ret": -4.8
+     },
+     "full": {
+      "n": 38,
+      "win": 34.2,
+      "pf": 0.74,
+      "netR": -7.1,
+      "avgR": -0.188,
+      "dd": 10.1,
+      "ret": -7.2
+     }
+    },
+    {
+     "name": "macd_8_17",
+     "family": "momentum",
+     "desc": "MACD nhanh (8,17,9) histogram lật dấu",
+     "train": {
+      "n": 128,
+      "win": 34.4,
+      "pf": 0.86,
+      "netR": -12.9,
+      "avgR": -0.1,
+      "dd": 18.2,
+      "ret": -13.1
+     },
+     "test": {
+      "n": 56,
+      "win": 44.6,
+      "pf": 1.38,
+      "netR": 12.4,
+      "avgR": 0.221,
+      "dd": 4.3,
+      "ret": 12.5
+     },
+     "full": {
+      "n": 184,
+      "win": 37.5,
+      "pf": 1.0,
+      "netR": -0.5,
+      "avgR": -0.003,
+      "dd": 19.8,
+      "ret": -2.2
+     }
+    },
+    {
+     "name": "fib_382",
+     "family": "pullback",
+     "desc": "Bật tại Fibonacci 38.2% của sóng 20 nến",
+     "train": {
+      "n": 233,
+      "win": 27.5,
+      "pf": 0.84,
+      "netR": -29.3,
+      "avgR": -0.126,
+      "dd": 34.3,
+      "ret": -27.5
+     },
+     "test": {
+      "n": 110,
+      "win": 32.7,
+      "pf": 1.14,
+      "netR": 11.1,
+      "avgR": 0.1,
+      "dd": 14.8,
+      "ret": 10.0
+     },
+     "full": {
+      "n": 343,
+      "win": 29.2,
+      "pf": 0.93,
+      "netR": -18.3,
+      "avgR": -0.053,
+      "dd": 36.9,
+      "ret": -20.2
+     }
+    },
+    {
+     "name": "obv_divergence",
+     "family": "divergence",
+     "desc": "Phân kỳ OBV với giá",
+     "train": {
+      "n": 255,
+      "win": 34.5,
+      "pf": 0.84,
+      "netR": -29.0,
+      "avgR": -0.114,
+      "dd": 36.1,
+      "ret": -26.9
+     },
+     "test": {
+      "n": 118,
+      "win": 36.4,
+      "pf": 0.97,
+      "netR": -2.6,
+      "avgR": -0.022,
+      "dd": 14.8,
+      "ret": -3.7
+     },
+     "full": {
+      "n": 373,
+      "win": 35.1,
+      "pf": 0.88,
+      "netR": -31.6,
+      "avgR": -0.085,
+      "dd": 36.1,
+      "ret": -29.5
+     }
+    },
+    {
+     "name": "liquidity_sweep",
+     "family": "structure",
+     "desc": "Quét thanh khoản: râu vượt swing rồi đóng ngược lại",
+     "train": {
+      "n": 394,
+      "win": 32.2,
+      "pf": 0.83,
+      "netR": -49.8,
+      "avgR": -0.126,
+      "dd": 48.9,
+      "ret": -41.6
+     },
+     "test": {
+      "n": 179,
+      "win": 25.7,
+      "pf": 0.65,
+      "netR": -48.9,
+      "avgR": -0.273,
+      "dd": 41.7,
+      "ret": -39.7
+     },
+     "full": {
+      "n": 573,
+      "win": 30.2,
+      "pf": 0.77,
+      "netR": -98.8,
+      "avgR": -0.172,
+      "dd": 67.4,
+      "ret": -64.7
+     }
+    },
+    {
+     "name": "nr7_breakout",
+     "family": "breakout",
+     "desc": "Nến NR7 (biên độ hẹp nhất 7 nến) rồi phá biên",
+     "train": {
+      "n": 404,
+      "win": 31.9,
+      "pf": 0.82,
+      "netR": -53.0,
+      "avgR": -0.131,
+      "dd": 48.4,
+      "ret": -43.4
+     },
+     "test": {
+      "n": 178,
+      "win": 39.9,
+      "pf": 1.24,
+      "netR": 26.6,
+      "avgR": 0.149,
+      "dd": 16.1,
+      "ret": 28.0
+     },
+     "full": {
+      "n": 582,
+      "win": 34.4,
+      "pf": 0.94,
+      "netR": -26.4,
+      "avgR": -0.045,
+      "dd": 54.2,
+      "ret": -27.6
+     }
+    },
+    {
+     "name": "fib_618",
+     "family": "pullback",
+     "desc": "Bật tại Fibonacci 61.8% (vùng vàng)",
+     "train": {
+      "n": 152,
+      "win": 27.0,
+      "pf": 0.8,
+      "netR": -24.5,
+      "avgR": -0.161,
+      "dd": 26.3,
+      "ret": -23.1
+     },
+     "test": {
+      "n": 64,
+      "win": 35.9,
+      "pf": 1.31,
+      "netR": 13.3,
+      "avgR": 0.208,
+      "dd": 8.8,
+      "ret": 13.2
+     },
+     "full": {
+      "n": 216,
+      "win": 29.6,
+      "pf": 0.93,
+      "netR": -11.1,
+      "avgR": -0.052,
+      "dd": 29.4,
+      "ret": -12.9
+     }
+    },
+    {
+     "name": "cci_rev",
+     "family": "meanrev",
+     "desc": "CCI vượt ±150 rồi quay về trong ±100",
+     "train": {
+      "n": 38,
+      "win": 36.8,
+      "pf": 0.79,
+      "netR": -5.7,
+      "avgR": -0.15,
+      "dd": 10.6,
+      "ret": -5.8
+     },
+     "test": {
+      "n": 17,
+      "win": 35.3,
+      "pf": 0.8,
+      "netR": -2.4,
+      "avgR": -0.141,
+      "dd": 3.7,
+      "ret": -2.5
+     },
+     "full": {
+      "n": 55,
+      "win": 36.4,
+      "pf": 0.79,
+      "netR": -8.1,
+      "avgR": -0.147,
+      "dd": 11.4,
+      "ret": -8.2
+     }
+    },
+    {
+     "name": "news_ride",
+     "family": "news",
+     "desc": "Đi theo nến tin: đóng ở phần tư mạnh của nến tin thì tiếp diễn",
+     "train": {
+      "n": 156,
+      "win": 37.2,
+      "pf": 0.79,
+      "netR": -21.4,
+      "avgR": -0.137,
+      "dd": 27.7,
+      "ret": -20.2
+     },
+     "test": {
+      "n": 67,
+      "win": 41.8,
+      "pf": 1.01,
+      "netR": 0.3,
+      "avgR": 0.005,
+      "dd": 6.2,
+      "ret": -0.2
+     },
+     "full": {
+      "n": 223,
+      "win": 38.6,
+      "pf": 0.85,
+      "netR": -21.1,
+      "avgR": -0.095,
+      "dd": 30.3,
+      "ret": -20.3
+     }
+    },
+    {
+     "name": "fib_500",
+     "family": "pullback",
+     "desc": "Bật tại Fibonacci 50%",
+     "train": {
+      "n": 200,
+      "win": 26.0,
+      "pf": 0.78,
+      "netR": -34.6,
+      "avgR": -0.173,
+      "dd": 34.2,
+      "ret": -30.9
+     },
+     "test": {
+      "n": 89,
+      "win": 29.2,
+      "pf": 0.94,
+      "netR": -4.0,
+      "avgR": -0.045,
+      "dd": 13.4,
+      "ret": -5.0
+     },
+     "full": {
+      "n": 289,
+      "win": 27.0,
+      "pf": 0.83,
+      "netR": -38.6,
+      "avgR": -0.134,
+      "dd": 43.1,
+      "ret": -34.3
+     }
+    },
+    {
+     "name": "macd_divergence",
+     "family": "divergence",
+     "desc": "Phân kỳ MACD histogram với giá",
+     "train": {
+      "n": 286,
+      "win": 32.5,
+      "pf": 0.78,
+      "netR": -46.8,
+      "avgR": -0.164,
+      "dd": 38.9,
+      "ret": -38.9
+     },
+     "test": {
+      "n": 132,
+      "win": 41.7,
+      "pf": 1.22,
+      "netR": 17.7,
+      "avgR": 0.134,
+      "dd": 10.7,
+      "ret": 17.9
+     },
+     "full": {
+      "n": 418,
+      "win": 35.4,
+      "pf": 0.9,
+      "netR": -29.1,
+      "avgR": -0.07,
+      "dd": 40.7,
+      "ret": -28.0
+     }
+    },
+    {
+     "name": "range_expansion_ratio",
+     "family": "stat",
+     "desc": "Biên độ nến ≥1.8× TB biên độ 20 + phá biên ngắn",
+     "train": {
+      "n": 154,
+      "win": 33.8,
+      "pf": 0.77,
+      "netR": -24.8,
+      "avgR": -0.161,
+      "dd": 28.8,
+      "ret": -23.0
+     },
+     "test": {
+      "n": 68,
+      "win": 52.9,
+      "pf": 1.76,
+      "netR": 25.5,
+      "avgR": 0.374,
+      "dd": 7.1,
+      "ret": 28.1
+     },
+     "full": {
+      "n": 222,
+      "win": 39.6,
+      "pf": 1.0,
+      "netR": 0.6,
+      "avgR": 0.003,
+      "dd": 28.8,
+      "ret": -1.3
+     }
+    },
+    {
+     "name": "supertrend_10_3",
+     "family": "momentum",
+     "desc": "Supertrend(10,3) lật chiều",
+     "train": {
+      "n": 26,
+      "win": 30.8,
+      "pf": 0.72,
+      "netR": -5.5,
+      "avgR": -0.212,
+      "dd": 9.7,
+      "ret": -5.6
+     },
+     "test": {
+      "n": 13,
+      "win": 38.5,
+      "pf": 1.16,
+      "netR": 1.3,
+      "avgR": 0.103,
+      "dd": 4.4,
+      "ret": 1.2
+     },
+     "full": {
+      "n": 39,
+      "win": 33.3,
+      "pf": 0.85,
+      "netR": -4.2,
+      "avgR": -0.107,
+      "dd": 13.1,
+      "ret": -4.4
+     }
+    },
+    {
+     "name": "supertrend_7_25",
+     "family": "momentum",
+     "desc": "Supertrend nhanh (7,2.5) lật chiều",
+     "train": {
+      "n": 29,
+      "win": 31.0,
+      "pf": 0.72,
+      "netR": -6.2,
+      "avgR": -0.214,
+      "dd": 12.2,
+      "ret": -6.3
+     },
+     "test": {
+      "n": 15,
+      "win": 46.7,
+      "pf": 1.49,
+      "netR": 4.1,
+      "avgR": 0.274,
+      "dd": 3.5,
+      "ret": 4.0
+     },
+     "full": {
+      "n": 44,
+      "win": 36.4,
+      "pf": 0.93,
+      "netR": -2.1,
+      "avgR": -0.048,
+      "dd": 12.2,
+      "ret": -2.5
+     }
+    },
+    {
+     "name": "ema_50_200",
+     "family": "trend",
+     "desc": "EMA50 cắt EMA200 theo xu hướng",
+     "train": {
+      "n": 35,
+      "win": 31.4,
+      "pf": 0.71,
+      "netR": -7.4,
+      "avgR": -0.212,
+      "dd": 9.1,
+      "ret": -7.4
+     },
+     "test": {
+      "n": 7,
+      "win": 42.9,
+      "pf": 0.89,
+      "netR": -0.5,
+      "avgR": -0.065,
+      "dd": 2.1,
+      "ret": -0.5
+     },
+     "full": {
+      "n": 42,
+      "win": 33.3,
+      "pf": 0.74,
+      "netR": -7.9,
+      "avgR": -0.188,
+      "dd": 10.6,
+      "ret": -7.9
+     }
+    },
+    {
+     "name": "rsi2_rev",
+     "family": "meanrev",
+     "desc": "RSI(2) cực trị <10/>90 hồi quy nhanh",
+     "train": {
+      "n": 154,
+      "win": 30.5,
+      "pf": 0.7,
+      "netR": -36.2,
+      "avgR": -0.235,
+      "dd": 36.4,
+      "ret": -31.4
+     },
+     "test": {
+      "n": 79,
+      "win": 29.1,
+      "pf": 0.64,
+      "netR": -21.9,
+      "avgR": -0.277,
+      "dd": 21.9,
+      "ret": -20.2
+     },
+     "full": {
+      "n": 233,
+      "win": 30.0,
+      "pf": 0.68,
+      "netR": -58.1,
+      "avgR": -0.249,
+      "dd": 45.2,
+      "ret": -45.2
+     }
+    },
+    {
+     "name": "stoch_15",
+     "family": "meanrev",
+     "desc": "Stochastic cực trị <15/>85",
+     "train": {
+      "n": 48,
+      "win": 33.3,
+      "pf": 0.69,
+      "netR": -11.1,
+      "avgR": -0.231,
+      "dd": 12.2,
+      "ret": -10.8
+     },
+     "test": {
+      "n": 22,
+      "win": 36.4,
+      "pf": 0.86,
+      "netR": -2.1,
+      "avgR": -0.096,
+      "dd": 5.2,
+      "ret": -2.3
+     },
+     "full": {
+      "n": 70,
+      "win": 34.3,
+      "pf": 0.74,
+      "netR": -13.2,
+      "avgR": -0.188,
+      "dd": 15.2,
+      "ret": -12.8
+     }
+    },
+    {
+     "name": "williams_rev",
+     "family": "meanrev",
+     "desc": "Williams %R cực trị -90/-10 quay đầu",
+     "train": {
+      "n": 170,
+      "win": 31.8,
+      "pf": 0.65,
+      "netR": -43.7,
+      "avgR": -0.257,
+      "dd": 39.9,
+      "ret": -36.3
+     },
+     "test": {
+      "n": 70,
+      "win": 32.9,
+      "pf": 0.72,
+      "netR": -13.8,
+      "avgR": -0.198,
+      "dd": 16.1,
+      "ret": -13.4
+     },
+     "full": {
+      "n": 240,
+      "win": 32.1,
+      "pf": 0.67,
+      "netR": -57.5,
+      "avgR": -0.24,
+      "dd": 46.9,
+      "ret": -44.8
+     }
+    },
+    {
+     "name": "pivot_bounce",
+     "family": "meanrev",
+     "desc": "Bật tại pivot S1/R1 của ngày UTC trước",
+     "train": {
+      "n": 109,
+      "win": 32.1,
+      "pf": 0.65,
+      "netR": -28.5,
+      "avgR": -0.262,
+      "dd": 28.0,
+      "ret": -25.4
+     },
+     "test": {
+      "n": 33,
+      "win": 27.3,
+      "pf": 0.54,
+      "netR": -11.8,
+      "avgR": -0.358,
+      "dd": 11.5,
+      "ret": -11.4
+     },
+     "full": {
+      "n": 142,
+      "win": 31.0,
+      "pf": 0.62,
+      "netR": -40.3,
+      "avgR": -0.284,
+      "dd": 33.9,
+      "ret": -33.9
+     }
+    },
+    {
+     "name": "aroon_cross",
+     "family": "momentum",
+     "desc": "Aroon Up/Down cắt nhau",
+     "train": {
+      "n": 51,
+      "win": 29.4,
+      "pf": 0.64,
+      "netR": -13.8,
+      "avgR": -0.271,
+      "dd": 14.7,
+      "ret": -13.3
+     },
+     "test": {
+      "n": 38,
+      "win": 55.3,
+      "pf": 1.91,
+      "netR": 16.3,
+      "avgR": 0.429,
+      "dd": 4.0,
+      "ret": 17.2
+     },
+     "full": {
+      "n": 89,
+      "win": 40.4,
+      "pf": 1.04,
+      "netR": 2.5,
+      "avgR": 0.028,
+      "dd": 14.7,
+      "ret": 1.7
+     }
+    },
+    {
+     "name": "ema_8_21",
+     "family": "trend",
+     "desc": "EMA8 cắt EMA21 theo xu hướng",
+     "train": {
+      "n": 41,
+      "win": 29.3,
+      "pf": 0.63,
+      "netR": -11.4,
+      "avgR": -0.278,
+      "dd": 14.9,
+      "ret": -11.1
+     },
+     "test": {
+      "n": 16,
+      "win": 56.2,
+      "pf": 2.08,
+      "netR": 7.9,
+      "avgR": 0.494,
+      "dd": 4.2,
+      "ret": 8.0
+     },
+     "full": {
+      "n": 57,
+      "win": 36.8,
+      "pf": 0.91,
+      "netR": -3.5,
+      "avgR": -0.061,
+      "dd": 17.9,
+      "ret": -3.9
+     }
+    },
+    {
+     "name": "pctb_rev",
+     "family": "meanrev",
+     "desc": "%B Bollinger vượt 1/0 rồi quay vào dải",
+     "train": {
+      "n": 113,
+      "win": 33.6,
+      "pf": 0.62,
+      "netR": -31.4,
+      "avgR": -0.278,
+      "dd": 28.7,
+      "ret": -27.6
+     },
+     "test": {
+      "n": 56,
+      "win": 25.0,
+      "pf": 0.44,
+      "netR": -25.4,
+      "avgR": -0.454,
+      "dd": 23.2,
+      "ret": -22.7
+     },
+     "full": {
+      "n": 169,
+      "win": 30.8,
+      "pf": 0.55,
+      "netR": -56.8,
+      "avgR": -0.336,
+      "dd": 45.2,
+      "ret": -44.0
+     }
+    },
+    {
+     "name": "ema_5_13",
+     "family": "trend",
+     "desc": "EMA5 cắt EMA13 theo xu hướng",
+     "train": {
+      "n": 79,
+      "win": 27.8,
+      "pf": 0.6,
+      "netR": -24.5,
+      "avgR": -0.311,
+      "dd": 28.4,
+      "ret": -22.3
+     },
+     "test": {
+      "n": 39,
+      "win": 43.6,
+      "pf": 1.18,
+      "netR": 4.1,
+      "avgR": 0.104,
+      "dd": 5.6,
+      "ret": 3.8
+     },
+     "full": {
+      "n": 118,
+      "win": 33.1,
+      "pf": 0.76,
+      "netR": -20.5,
+      "avgR": -0.174,
+      "dd": 28.5,
+      "ret": -19.3
+     }
+    },
+    {
+     "name": "psar_flip",
+     "family": "momentum",
+     "desc": "Parabolic SAR lật chiều",
+     "train": {
+      "n": 71,
+      "win": 26.8,
+      "pf": 0.6,
+      "netR": -22.7,
+      "avgR": -0.32,
+      "dd": 22.7,
+      "ret": -20.8
+     },
+     "test": {
+      "n": 33,
+      "win": 39.4,
+      "pf": 1.12,
+      "netR": 2.6,
+      "avgR": 0.079,
+      "dd": 4.3,
+      "ret": 2.3
+     },
+     "full": {
+      "n": 104,
+      "win": 30.8,
+      "pf": 0.74,
+      "netR": -20.1,
+      "avgR": -0.194,
+      "dd": 24.9,
+      "ret": -19.0
+     }
+    },
+    {
+     "name": "vwap_dev_2",
+     "family": "meanrev",
+     "desc": "Giá lệch VWAP ≥2 ATR quay về",
+     "train": {
+      "n": 43,
+      "win": 27.9,
+      "pf": 0.58,
+      "netR": -14.9,
+      "avgR": -0.347,
+      "dd": 15.5,
+      "ret": -14.2
+     },
+     "test": {
+      "n": 19,
+      "win": 10.5,
+      "pf": 0.19,
+      "netR": -14.8,
+      "avgR": -0.781,
+      "dd": 15.4,
+      "ret": -13.9
+     },
+     "full": {
+      "n": 62,
+      "win": 22.6,
+      "pf": 0.45,
+      "netR": -29.8,
+      "avgR": -0.48,
+      "dd": 27.4,
+      "ret": -26.1
+     }
+    },
+    {
+     "name": "chandelier_flip",
+     "family": "momentum",
+     "desc": "Chandelier Exit (ATR trailing) lật chiều",
+     "train": {
+      "n": 62,
+      "win": 25.8,
+      "pf": 0.57,
+      "netR": -20.5,
+      "avgR": -0.331,
+      "dd": 21.5,
+      "ret": -18.9
+     },
+     "test": {
+      "n": 43,
+      "win": 51.2,
+      "pf": 1.72,
+      "netR": 15.5,
+      "avgR": 0.361,
+      "dd": 3.0,
+      "ret": 16.3
+     },
+     "full": {
+      "n": 105,
+      "win": 36.2,
+      "pf": 0.93,
+      "netR": -5.0,
+      "avgR": -0.047,
+      "dd": 21.5,
+      "ret": -5.7
+     }
+    },
+    {
+     "name": "vol_spike_rev",
+     "family": "news",
+     "desc": "Volume z≥3.5 + nến đảo chiều (climax)",
+     "train": {
+      "n": 33,
+      "win": 27.3,
+      "pf": 0.56,
+      "netR": -11.5,
+      "avgR": -0.347,
+      "dd": 15.8,
+      "ret": -11.1
+     },
+     "test": {
+      "n": 14,
+      "win": 64.3,
+      "pf": 2.77,
+      "netR": 9.4,
+      "avgR": 0.67,
+      "dd": 2.1,
+      "ret": 9.7
+     },
+     "full": {
+      "n": 47,
+      "win": 38.3,
+      "pf": 0.93,
+      "netR": -2.1,
+      "avgR": -0.044,
+      "dd": 15.8,
+      "ret": -2.5
+     }
+    },
+    {
+     "name": "ichimoku_tk",
+     "family": "structure",
+     "desc": "Tenkan cắt Kijun phía trên/dưới mây",
+     "train": {
+      "n": 67,
+      "win": 23.9,
+      "pf": 0.55,
+      "netR": -24.5,
+      "avgR": -0.366,
+      "dd": 24.9,
+      "ret": -22.2
+     },
+     "test": {
+      "n": 38,
+      "win": 36.8,
+      "pf": 1.08,
+      "netR": 2.1,
+      "avgR": 0.055,
+      "dd": 11.7,
+      "ret": 1.7
+     },
+     "full": {
+      "n": 105,
+      "win": 28.6,
+      "pf": 0.72,
+      "netR": -22.4,
+      "avgR": -0.214,
+      "dd": 31.3,
+      "ret": -20.9
+     }
+    },
+    {
+     "name": "vol_climax_break",
+     "family": "breakout",
+     "desc": "Volume bùng nổ ≥2.5× + đóng phá biên 20 nến",
+     "train": {
+      "n": 74,
+      "win": 23.0,
+      "pf": 0.54,
+      "netR": -28.4,
+      "avgR": -0.383,
+      "dd": 25.2,
+      "ret": -25.2
+     },
+     "test": {
+      "n": 28,
+      "win": 39.3,
+      "pf": 1.13,
+      "netR": 2.3,
+      "avgR": 0.082,
+      "dd": 6.1,
+      "ret": 2.0
+     },
+     "full": {
+      "n": 102,
+      "win": 27.5,
+      "pf": 0.67,
+      "netR": -26.0,
+      "avgR": -0.255,
+      "dd": 26.0,
+      "ret": -23.6
+     }
+    },
+    {
+     "name": "vwap_dev_15",
+     "family": "meanrev",
+     "desc": "Giá lệch VWAP ≥1.5 ATR quay về",
+     "train": {
+      "n": 83,
+      "win": 32.5,
+      "pf": 0.54,
+      "netR": -29.1,
+      "avgR": -0.351,
+      "dd": 27.5,
+      "ret": -25.7
+     },
+     "test": {
+      "n": 32,
+      "win": 21.9,
+      "pf": 0.34,
+      "netR": -17.8,
+      "avgR": -0.558,
+      "dd": 17.8,
+      "ret": -16.5
+     },
+     "full": {
+      "n": 115,
+      "win": 29.6,
+      "pf": 0.48,
+      "netR": -46.9,
+      "avgR": -0.408,
+      "dd": 39.7,
+      "ret": -37.9
+     }
+    },
+    {
+     "name": "hull_cross",
+     "family": "trend",
+     "desc": "Hull MA(16) cắt EMA21",
+     "train": {
+      "n": 75,
+      "win": 24.0,
+      "pf": 0.52,
+      "netR": -29.2,
+      "avgR": -0.39,
+      "dd": 26.5,
+      "ret": -25.8
+     },
+     "test": {
+      "n": 34,
+      "win": 47.1,
+      "pf": 1.39,
+      "netR": 7.3,
+      "avgR": 0.215,
+      "dd": 3.2,
+      "ret": 7.2
+     },
+     "full": {
+      "n": 109,
+      "win": 31.2,
+      "pf": 0.73,
+      "netR": -21.9,
+      "avgR": -0.201,
+      "dd": 26.9,
+      "ret": -20.4
+     }
+    },
+    {
+     "name": "stoch_22",
+     "family": "meanrev",
+     "desc": "Stochastic cắt lên từ <22 / xuống từ >78",
+     "train": {
+      "n": 124,
+      "win": 27.4,
+      "pf": 0.52,
+      "netR": -47.4,
+      "avgR": -0.382,
+      "dd": 38.6,
+      "ret": -38.3
+     },
+     "test": {
+      "n": 47,
+      "win": 34.0,
+      "pf": 0.77,
+      "netR": -7.6,
+      "avgR": -0.162,
+      "dd": 10.5,
+      "ret": -7.7
+     },
+     "full": {
+      "n": 171,
+      "win": 29.2,
+      "pf": 0.58,
+      "netR": -55.0,
+      "avgR": -0.322,
+      "dd": 44.0,
+      "ret": -43.1
+     }
+    },
+    {
+     "name": "mfi_rev",
+     "family": "meanrev",
+     "desc": "MFI cực trị <15/>85 quay đầu",
+     "train": {
+      "n": 11,
+      "win": 27.3,
+      "pf": 0.52,
+      "netR": -4.3,
+      "avgR": -0.393,
+      "dd": 5.3,
+      "ret": -4.3
+     },
+     "test": {
+      "n": 3,
+      "win": 33.3,
+      "pf": 0.77,
+      "netR": -0.5,
+      "avgR": -0.161,
+      "dd": 2.1,
+      "ret": -0.5
+     },
+     "full": {
+      "n": 14,
+      "win": 28.6,
+      "pf": 0.56,
+      "netR": -4.8,
+      "avgR": -0.343,
+      "dd": 7.3,
+      "ret": -4.8
+     }
+    },
+    {
+     "name": "keltner_rev",
+     "family": "meanrev",
+     "desc": "Chạm biên Keltner rồi đóng ngược vào kênh",
+     "train": {
+      "n": 29,
+      "win": 24.1,
+      "pf": 0.45,
+      "netR": -12.9,
+      "avgR": -0.443,
+      "dd": 15.6,
+      "ret": -12.2
+     },
+     "test": {
+      "n": 13,
+      "win": 15.4,
+      "pf": 0.26,
+      "netR": -8.6,
+      "avgR": -0.658,
+      "dd": 9.6,
+      "ret": -8.3
+     },
+     "full": {
+      "n": 42,
+      "win": 21.4,
+      "pf": 0.39,
+      "netR": -21.4,
+      "avgR": -0.51,
+      "dd": 19.5,
+      "ret": -19.5
+     }
+    },
+    {
+     "name": "donchian_mid_rev",
+     "family": "meanrev",
+     "desc": "Chạm biên Donchian 20 quay về giữa kênh",
+     "train": {
+      "n": 13,
+      "win": 30.8,
+      "pf": 0.44,
+      "netR": -6.0,
+      "avgR": -0.465,
+      "dd": 7.2,
+      "ret": -6.0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 13,
+      "win": 30.8,
+      "pf": 0.44,
+      "netR": -6.0,
+      "avgR": -0.465,
+      "dd": 7.2,
+      "ret": -6.0
+     }
+    },
+    {
+     "name": "bull_flag",
+     "family": "pullback",
+     "desc": "Cờ tăng/giảm: xung mạnh + tích lũy hẹp + phá biên tích lũy",
+     "train": {
+      "n": 9,
+      "win": 22.2,
+      "pf": 0.64,
+      "netR": -2.7,
+      "avgR": -0.3,
+      "dd": 5.1,
+      "ret": -2.8
+     },
+     "test": {
+      "n": 6,
+      "win": 16.7,
+      "pf": 0.46,
+      "netR": -2.9,
+      "avgR": -0.477,
+      "dd": 4.1,
+      "ret": -2.9
+     },
+     "full": {
+      "n": 15,
+      "win": 20.0,
+      "pf": 0.57,
+      "netR": -5.6,
+      "avgR": -0.371,
+      "dd": 5.6,
+      "ret": -5.6
+     }
+    },
+    {
+     "name": "rsi_rev_25",
+     "family": "meanrev",
+     "desc": "RSI≤25/≥75 + ngoài Bollinger",
+     "train": {
+      "n": 9,
+      "win": 33.3,
+      "pf": 1.44,
+      "netR": 2.9,
+      "avgR": 0.327,
+      "dd": 6.4,
+      "ret": 2.8
+     },
+     "test": {
+      "n": 6,
+      "win": 16.7,
+      "pf": 0.67,
+      "netR": -1.8,
+      "avgR": -0.296,
+      "dd": 4.2,
+      "ret": -1.8
+     },
+     "full": {
+      "n": 15,
+      "win": 26.7,
+      "pf": 1.1,
+      "netR": 1.2,
+      "avgR": 0.078,
+      "dd": 6.4,
+      "ret": 0.9
+     }
+    },
+    {
+     "name": "rsi_rev_20",
+     "family": "meanrev",
+     "desc": "RSI≤20/≥80 cực trị + ngoài Bollinger",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 1,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -1.1,
+      "avgR": -1.097,
+      "dd": 1.1,
+      "ret": -1.1
+     },
+     "full": {
+      "n": 1,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -1.1,
+      "avgR": -1.097,
+      "dd": 1.1,
+      "ret": -1.1
+     }
+    },
+    {
+     "name": "bb_rev_25",
+     "family": "meanrev",
+     "desc": "Đóng ngoài Bollinger 2.5σ (cực trị) quay đầu",
+     "train": {
+      "n": 3,
+      "win": 100.0,
+      "pf": 99.0,
+      "netR": 4.4,
+      "avgR": 1.471,
+      "dd": 0.0,
+      "ret": 4.5
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 3,
+      "win": 100.0,
+      "pf": 99.0,
+      "netR": 4.4,
+      "avgR": 1.471,
+      "dd": 0.0,
+      "ret": 4.5
+     }
+    },
+    {
+     "name": "atr_spike_momo",
+     "family": "news",
+     "desc": "ATR nhảy ≥1.8× TB + đóng phá biên 5 nến (động lượng sự kiện)",
+     "train": {
+      "n": 6,
+      "win": 50.0,
+      "pf": 1.38,
+      "netR": 1.2,
+      "avgR": 0.202,
+      "dd": 2.1,
+      "ret": 1.2
+     },
+     "test": {
+      "n": 3,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -3.1,
+      "avgR": -1.047,
+      "dd": 3.1,
+      "ret": -3.1
+     },
+     "full": {
+      "n": 9,
+      "win": 33.3,
+      "pf": 0.69,
+      "netR": -1.9,
+      "avgR": -0.214,
+      "dd": 5.1,
+      "ret": -2.0
+     }
+    },
+    {
+     "name": "atr_spike_fade",
+     "family": "news",
+     "desc": "Fade cú nhảy ATR khi nến đóng ngược hướng nhảy",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "gap_continuation",
+     "family": "news",
+     "desc": "Gap ≥0.8 ATR + đóng cùng hướng gap (tiếp diễn)",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "gap_fade",
+     "family": "news",
+     "desc": "Gap ≥0.8 ATR + đóng ngược hướng (lấp gap)",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "linreg_channel_rev",
+     "family": "stat",
+     "desc": "Chạm biên kênh hồi quy tuyến tính 20 nến quay về",
+     "train": {
+      "n": 3,
+      "win": 100.0,
+      "pf": 99.0,
+      "netR": 4.6,
+      "avgR": 1.537,
+      "dd": 0.0,
+      "ret": 4.7
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 3,
+      "win": 100.0,
+      "pf": 99.0,
+      "netR": 4.6,
+      "avgR": 1.537,
+      "dd": 0.0,
+      "ret": 4.7
+     }
+    },
+    {
+     "name": "asia_fade",
+     "family": "session",
+     "desc": "Fade cực trị trong phiên Á (00–07 UTC) khi đi ngang",
+     "train": {
+      "n": 5,
+      "win": 20.0,
+      "pf": 0.28,
+      "netR": -3.6,
+      "avgR": -0.725,
+      "dd": 5.0,
+      "ret": -3.6
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 5,
+      "win": 20.0,
+      "pf": 0.28,
+      "netR": -3.6,
+      "avgR": -0.725,
+      "dd": 5.0,
+      "ret": -3.6
+     }
+    },
+    {
+     "name": "orb_1h",
+     "family": "session",
+     "desc": "Opening Range Breakout: phá biên giờ đầu ngày UTC",
+     "train": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "test": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     },
+     "full": {
+      "n": 0,
+      "win": 0,
+      "pf": 0,
+      "netR": 0,
+      "avgR": 0,
+      "dd": 0,
+      "ret": 0
+     }
+    },
+    {
+     "name": "capitulation_rev",
+     "family": "news",
+     "desc": "Đầu hàng (capitulation): RSI cực trị + volume climax + nến đảo chiều",
+     "train": {
+      "n": 1,
+      "win": 0.0,
+      "pf": 0.0,
+      "netR": -1.1,
+      "avgR": -1.083,
+      "dd": 1.1,
+      "ret": -1.1
+     },
+     "test": {
+      "n": 3,
+      "win": 33.3,
+      "pf": 0.81,
+      "netR": -0.4,
+      "avgR": -0.134,
+      "dd": 2.1,
+      "ret": -0.4
+     },
+     "full": {
+      "n": 4,
+      "win": 25.0,
+      "pf": 0.53,
+      "netR": -1.5,
+      "avgR": -0.371,
+      "dd": 3.1,
+      "ret": -1.5
+     }
+    }
+   ],
+   "elite": [
+    "vol_contraction_expansion",
+    "squeeze_15",
+    "ema_12_26",
+    "golden_cross",
+    "ichimoku_cloud",
+    "adx_di_cross",
+    "macd_zero",
+    "squeeze_25",
+    "bos_swing",
+    "news_fade",
+    "tema_cross",
+    "bb_breakout"
+   ],
+   "combos": {
+    "combined_all": {
+     "train": {
+      "n": 502,
+      "win": 37.5,
+      "pf": 0.98,
+      "netR": -7.3,
+      "avgR": -0.014,
+      "dd": 43.0,
+      "ret": -11.2
+     },
+     "test": {
+      "n": 234,
+      "win": 41.0,
+      "pf": 1.16,
+      "netR": 23.4,
+      "avgR": 0.1,
+      "dd": 10.8,
+      "ret": 23.6
+     },
+     "full": {
+      "n": 736,
+      "win": 38.6,
+      "pf": 1.03,
+      "netR": 16.2,
+      "avgR": 0.022,
+      "dd": 43.0,
+      "ret": 9.8
+     }
+    },
+    "combined_elite": {
+     "train": {
+      "n": 192,
+      "win": 40.6,
+      "pf": 1.19,
+      "netR": 22.8,
+      "avgR": 0.119,
+      "dd": 7.6,
+      "ret": 23.1
+     },
+     "test": {
+      "n": 88,
+      "win": 44.3,
+      "pf": 1.41,
+      "netR": 20.7,
+      "avgR": 0.235,
+      "dd": 8.4,
+      "ret": 21.8
+     },
+     "full": {
+      "n": 280,
+      "win": 41.8,
+      "pf": 1.25,
+      "netR": 43.4,
+      "avgR": 0.155,
+      "dd": 8.4,
+      "ret": 49.9
+     }
+    }
+   }
+  }
+ ]
+}
